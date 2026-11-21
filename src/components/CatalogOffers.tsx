@@ -1,3 +1,4 @@
+import { cardTilt } from "../utils/card-tilt"
 import { Arrow } from "./ui"
 import LineIcon, { type IconName } from "./LineIcon"
 import { catalogImage } from "../data/catalog-images"
@@ -35,7 +36,7 @@ export default function CatalogOffers({ onOpen }: { onOpen: (id: string) => void
           <p className="offers-validity"><LineIcon name="clock" size={18} />Válidas hasta agotar existencias.</p>
         </div>
         <div className="offers-grid">
-          <article className="offer-flash" aria-labelledby="offer-flash-title">
+          <article {...cardTilt} className="offer-flash" aria-labelledby="offer-flash-title">
             <div className="offer-flash-media"><img src={catalogImage(flashDeal)} alt="" loading="lazy" /></div>
             <div className="offer-flash-copy">
               <span className="offer-badge">Oferta relámpago · −{discountPercent(flashDeal)}%</span>
@@ -47,7 +48,7 @@ export default function CatalogOffers({ onOpen }: { onOpen: (id: string) => void
             </div>
           </article>
           {bundles.map((item) => (
-            <article className="offer-tile" key={item.id} aria-labelledby={`offer-${item.id}`}>
+            <article {...cardTilt} className="offer-tile" key={item.id} aria-labelledby={`offer-${item.id}`}>
               {item.id === "paquete-desplazamiento-seguro"
                 ? <BundleArt boots={catalogImage(item)} alt="" />
                 : <img src={catalogImage(item)} alt="" loading="lazy" />}

@@ -179,7 +179,7 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .motion-on .cover-coordinate .science-mark { animation: science-breathe 8s ease-in-out infinite; }
-  @keyframes science-breathe { 50% { transform: translateY(-8px); filter: drop-shadow(0 0 40px #2bb2ea); } }
+  @keyframes science-breathe { 50% { transform: translateY(-8px); } }
 }
 @media(min-width:901px) and (max-height:760px) { .story-side { position: static; } }
 @media(max-width:1050px) {

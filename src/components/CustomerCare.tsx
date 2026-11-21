@@ -2,6 +2,7 @@ import { Arrow, SectionLabel } from "./ui"
 import LineIcon from "./LineIcon"
 import CareChat from "./CareChat"
 import FeedbackForm from "./FeedbackForm"
+import CareTools from "./shop/CareTools"
 import { channels, followUpSteps } from "../data/customer-care"
 
 export default function CustomerCare() {
@@ -38,6 +39,7 @@ export default function CustomerCare() {
           <CareChat />
         </div>
 
+        <CareTools />
         <div className="care-feedback" id="quejas" aria-labelledby="feedback-title">
           <div className="care-feedback-copy">
             <span className="mono care-index">02 / TU OPINIÓN MUEVE LA CIENCIA</span>

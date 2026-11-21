@@ -2,13 +2,20 @@ import React, { useMemo, useState } from "react"
 import ReactDOM from "react-dom/client"
 import { Brand, Arrow } from "./components/ui"
 import LineIcon from "./components/LineIcon"
+import SoundControl from "./components/SoundControl"
 import ProductCard from "./components/ProductCard"
 import ProductDialog from "./components/ProductDialog"
 import CatalogOffers from "./components/CatalogOffers"
+import { ShopProvider } from "./store/ShopProvider"
+import ShopUI from "./components/shop/ShopUI"
+import { CartButton } from "./components/shop/ShopButtons"
+import StoreTrust from "./components/shop/StoreTrust"
+import { matchesCatalogSearch } from "./data/catalog-search"
 import portalGun from "./assets/portal-gun-polished.webp"
 import { catalog, catalogGroups, contactEmail, interestFreeMonths, type CatalogGroup } from "./data/catalog"
 import "./index.css"
-import "./styles/catalog.css"
+import "./styles/catalog-page.css"
+import { useLabMotion } from "./utils/useLabMotion"
 
 type Filter = CatalogGroup | "todos"
 type Sort = "destacados" | "menor" | "mayor"
@@ -16,16 +23,18 @@ type Sort = "destacados" | "menor" | "mayor"
 const offersCount = catalog.filter((item) => item.prior).length
 
 function CatalogPage() {
+  useLabMotion()
   const [filter, setFilter] = useState<Filter>("todos")
   const [sort, setSort] = useState<Sort>("destacados")
   const [selected, setSelected] = useState<string | null>(null)
+  const [search, setSearch] = useState("")
 
   const visible = useMemo(() => {
-    const items = catalog.filter((item) => filter === "todos" || item.group === filter)
+    const items = catalog.filter((item) => (filter === "todos" || item.group === filter) && matchesCatalogSearch(item, search))
     if (sort === "menor") return [...items].sort((a, b) => a.price - b.price)
     if (sort === "mayor") return [...items].sort((a, b) => b.price - a.price)
     return items
-  }, [filter, sort])
+  }, [filter, sort, search])
   // Browse within the visible results when possible; offers can open items hidden by the filter.
   const dialogItems = visible.some((item) => item.id === selected) ? visible : catalog
   const filters = [{ id: "todos" as Filter, label: "Todos" }, ...catalogGroups]
@@ -42,6 +51,8 @@ function CatalogPage() {
             <a href="./index.html#atencion">Atención</a>
           </div>
           <a className="catalog-back" href="./index.html#inicio">← Volver al sitio</a>
+          <SoundControl />
+          <CartButton />
         </nav>
       </header>
       <main id="catalogo">
@@ -50,6 +61,7 @@ function CatalogPage() {
             <div className="catalog-hero-art" aria-hidden="true">
               <span className="hero-ring ring-orange" />
               <span className="hero-ring ring-blue" />
+              <span className="art-model mono">ASHPD / v2.4</span>
               <img src={portalGun} alt="" />
             </div>
             <span className="mono catalog-eyebrow">APERTURE SCIENCE / NUESTROS PRODUCTOS Y SERVICIOS</span>
@@ -89,6 +101,7 @@ function CatalogPage() {
                 )
               })}
             </div>
+            <label className="shop-search" htmlFor="catalog-search"><span className="mono">Buscar</span><input id="catalog-search" type="search" value={search} maxLength={120} onChange={event => setSearch(event.target.value)} placeholder="Nombre o categoría" /></label>
             <label className="catalog-sort">
               <span className="mono">Ordenar</span>
               <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
@@ -99,6 +112,7 @@ function CatalogPage() {
             </label>
           </div>
           <p className="catalog-count mono" aria-live="polite">Mostrando {visible.length} de {catalog.length} opciones</p>
+          {!visible.length && <p className="shop-search-empty">No encontramos opciones con esa búsqueda y filtro. <button type="button" className="shop-text-button" onClick={() => { setSearch(""); setFilter("todos") }}>Mostrar todo el catálogo</button></p>}
           <div className="catalog-grid">
             {visible.map((item) => (
               <ProductCard key={item.id} item={item} position={catalog.indexOf(item) + 1} total={catalog.length} onOpen={() => setSelected(item.id)} />
@@ -131,10 +145,10 @@ function CatalogPage() {
           </div>
         </section>
       </main>
-      <footer className="catalog-footer"><div className="wrap"><span>APERTURE SCIENCE / CATÁLOGO DE PRODUCTOS Y SERVICIOS</span><a href="./index.html#inicio">Volver al inicio ↑</a></div></footer>
+      <footer className="catalog-footer"><div className="wrap"><span>APERTURE SCIENCE / CATÁLOGO DE PRODUCTOS Y SERVICIOS</span><a href="./index.html#inicio">Volver al inicio ↑</a></div><div className="wrap"><StoreTrust /></div></footer>
       <ProductDialog items={dialogItems} selectedId={selected} onSelect={setSelected} onClose={() => setSelected(null)} />
     </>
   )
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><CatalogPage /></React.StrictMode>)
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><ShopProvider><CatalogPage /><ShopUI /></ShopProvider></React.StrictMode>)

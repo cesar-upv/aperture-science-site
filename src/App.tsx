@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useLabMotion } from "./utils/useLabMotion"
 import Navigation from "./components/Navigation"
 import Hero from "./components/Hero"
 import Product from "./components/Product"
@@ -11,6 +12,7 @@ import Footer from "./components/Footer"
 import CustomerCare from "./components/CustomerCare"
 
 export default function App() {
+  useLabMotion()
   useEffect(() => {
     const target = decodeURIComponent(window.location.hash.slice(1))
     if (target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView())

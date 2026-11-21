@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react"
 import { Arrow, Brand } from "./ui"
 import { navLinks } from "../data/navigation"
+import SoundControl from "./SoundControl"
+import { CartButton } from "./shop/ShopButtons"
 export default function Navigation() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState("")
@@ -64,6 +66,8 @@ export default function Navigation() {
             ))}
             <a className="catalog-nav-link" href="./catalogo.html">Catálogo ↗</a>
           </div>
+          <SoundControl />
+          <CartButton />
           <button
             ref={toggle}
             className="menu-toggle"

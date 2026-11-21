@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react"
 import LineIcon from "./LineIcon"
 import { chatGreeting, chatTopics, type CareLink } from "../data/customer-care"
+import { careActionReply, careQuickActions } from "../data/care-actions"
+import { formatPrice, type CatalogItem } from "../data/catalog"
+import { useShop } from "../store/ShopContext"
 
-type Message = { id: number; from: "asistente" | "cliente"; text: string; link?: CareLink }
+type Message = { id: number; from: "asistente" | "cliente"; text: string; link?: CareLink; products?: CatalogItem[] }
 
 const greeting: Message = { id: 0, from: "asistente", text: chatGreeting }
 
 export default function CareChat() {
+  const { openSupport } = useShop()
+  const [quickOpen, setQuickOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([greeting])
   const log = useRef<HTMLDivElement>(null)
 
@@ -24,6 +29,18 @@ export default function CareChat() {
     ])
   }
 
+  const quickAsk = (actionId: string) => {
+    const action = careQuickActions.find(item => item.id === actionId)
+    const reply = careActionReply(actionId)
+    if (!action || !reply) return
+    setQuickOpen(false)
+    setMessages(current => [...current,
+      { id: current.length, from: "cliente", text: action.label },
+      { id: current.length + 1, from: "asistente", text: reply.text, products: reply.products },
+    ])
+    if (reply.panel) openSupport(reply.panel)
+  }
+
   return (
     <section className="care-chat" id="chat-atencion" aria-labelledby="chat-title">
       <header className="care-chat-head">
@@ -31,6 +48,7 @@ export default function CareChat() {
         <div>
           <h3 id="chat-title">Chat de atención</h3>
           <span className="care-chat-status"><i className="status-dot" />En línea · Respuesta inmediata</span>
+          <span className="care-programmed-note">Asistente con respuestas programadas.</span>
         </div>
         {messages.length > 1 && (
           <button type="button" className="care-chat-reset" onClick={() => setMessages([greeting])}>Reiniciar</button>
@@ -42,6 +60,7 @@ export default function CareChat() {
             <span className="sr-only">{message.from === "cliente" ? "Tú: " : "Aperture Science: "}</span>
             <p>{message.text}</p>
             {message.link && <a href={message.link.href}>{message.link.label} →</a>}
+            {message.products && <ul className="care-chat-recommendations">{message.products.map(product => <li key={product.id}><a href={`./catalogo.html#${product.id}`}>{product.name}</a><span>{formatPrice(product.price)}{product.priceUnit ? ` · ${product.priceUnit}` : ""}</span></li>)}</ul>}
           </div>
         ))}
       </div>
@@ -50,6 +69,10 @@ export default function CareChat() {
           <button type="button" key={topic.id} onClick={() => ask(topic.id)}>{topic.question}</button>
         ))}
       </div>
+      <details className="care-store-actions" open={quickOpen} onToggle={event => setQuickOpen(event.currentTarget.open)}>
+        <summary>Acciones rápidas de tienda</summary>
+        <div role="group" aria-label="Acciones rápidas de tienda">{careQuickActions.map(action => <button type="button" key={action.id} onClick={() => quickAsk(action.id)}>{action.label}</button>)}</div>
+      </details>
     </section>
   )
 }

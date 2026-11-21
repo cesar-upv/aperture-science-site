@@ -1,0 +1,71 @@
+/* Additive post-sale surfaces: no replacements for the existing page sections. */
+.post-care-tools { margin-top: 24px; padding: 18px 0; border-block: 1px solid var(--line); }
+.post-care-tools .shop-help { margin-top: 10px; }
+.post-care-notice { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--blue); font-size: .875rem; line-height: 1.5; color: #53665c; }
+.post-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; }
+.post-orders,.post-tracker,.post-ticket-tracker,.post-map { display: grid; gap: 20px; min-width: 0; }
+.post-subtitle { font: 500 1.65rem/1.15 var(--font-display); overflow-wrap: anywhere; }
+.post-folio { color: var(--blue); font-size: .875rem; overflow-wrap: anywhere; }
+.post-order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.post-order-list > li { padding: 20px; border: 1px solid var(--line); background: white; display: grid; gap: 14px; }
+.post-order-head { display: flex; justify-content: space-between; gap: 10px 20px; align-items: baseline; flex-wrap: wrap; }
+.post-order-head time { font-size: .875rem; color: #54645a; }
+.post-order-list p { color: #43554a; font-size: .875rem; }
+.post-state { display: inline-block; padding: 5px 9px; border: 1px solid #bfd3d9; background: #eef4f6; color: #244b63; font-size: .875rem; }
+.post-lookup { display: grid; gap: 8px; }
+.post-lookup label { font-weight: 600; font-size: .875rem; }
+.post-lookup > div { display: flex; gap: 8px; }
+.post-lookup input { min-height: 44px; padding: 10px 12px; flex: 1; width: 100%; min-width: 0; border: 1px solid #bbc9c0; background: white; text-transform: uppercase; }
+.post-demos,.post-map-switch,.post-map-points { display: flex; flex-wrap: wrap; gap: 8px; }
+.post-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 10px 12px; border: 1px solid #bbc9c0; background: white; color: #344b3e; font-size: .875rem; text-align: left; }
+.post-chip small { font: .75rem/1.4 var(--font-mono); color: #52655a; }
+.post-chip:hover,.post-chip[aria-pressed=true] { border-color: var(--blue); background: #edf3fb; color: #064aa9; }
+.post-result-status { font-size: .875rem; color: #43554a; overflow-wrap: anywhere; }
+.post-result-status:empty { display: none; }
+.post-tracking-result { display: grid; gap: 20px; }
+.post-delay { padding: 12px 14px; border-left: 2px solid var(--orange); background: #fff1e7; color: #7e3e14; font-size: .875rem; }
+.post-timeline { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); list-style: none; margin: 0; padding: 0; gap: 12px; }
+.post-timeline li { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid #cad3ce; padding-top: 12px; color: #5b6b61; font-size: .875rem; line-height: 1.4; }
+.post-step-marker { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #bbc9c0; font: .875rem var(--font-mono); }
+.post-timeline small { display: block; margin-top: 5px; color: #5b6b61; font-size: .75rem; }
+.post-timeline li[data-state=complete] { border-color: var(--blue); color: #254c65; }
+.post-timeline li[data-state=complete] .post-step-marker { background: var(--blue); border-color: var(--blue); color: white; }
+.post-timeline li[data-state=current] { border-color: var(--orange); color: #7b3e16; }
+.post-timeline li[data-state=current] .post-step-marker { border-color: var(--orange); background: #fff1e7; }
+.post-tracking-meta { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 14px; border: 1px solid var(--line); gap: 16px; font-size: .875rem; }
+.post-tracking-meta dt { font-weight: 600; margin-bottom: 6px; }
+.post-tracking-meta dd { margin: 0; }
+.post-event-log { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.post-event-log li { border-left: 2px solid #bfd3d9; padding-left: 14px; display: grid; gap: 5px; font-size: .875rem; }
+.post-event-log time { color: #52655a; font-size: .875rem; }
+.post-ticket-result { display: grid; justify-items: start; gap: 14px; border: 1px solid var(--line); padding: 20px; background: white; font-size: .875rem; overflow-wrap: anywhere; }
+.post-ticket-result h4 { font-weight: 600; font-size: 1rem; }
+.post-ticket-result blockquote { margin: 0; border-left: 2px solid #bfd3d9; padding-left: 12px; white-space: pre-wrap; }
+.post-saved-tickets { border-top: 1px solid var(--line); padding-top: 14px; }
+.post-saved-tickets summary { min-height: 44px; cursor: pointer; padding-block: 10px; font-size: .875rem; }
+.post-saved-tickets ul { list-style: none; padding: 0; }
+.post-saved-tickets li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; font-size: .875rem; }
+.post-map-svg { width: 100%; height: auto; border: 1px solid #bdcfd4; }
+.post-map-svg text { fill: #41575f; font: 12px var(--font-mono); letter-spacing: .5px; }
+.post-map-pin { cursor: pointer; }
+.post-map-pin text { fill: #243a48; font: 600 14px var(--font-body); paint-order: stroke; stroke: #eaf0f3; stroke-width: 4px; }
+.post-map-pin:focus { outline: none; }
+.post-map-pin:focus-visible circle:first-of-type { stroke: #202422; stroke-width: 5px; }
+.post-map-points .post-chip { flex: 1; min-width: 130px; }
+.post-location-card { padding: 18px; border: 1px solid var(--line); background: white; }
+.post-location-card dl { display: grid; gap: 14px; margin: 16px 0 0; font-size: .875rem; }
+.post-location-card dt { font-weight: 600; margin-bottom: 5px; }
+.post-location-card dd { margin: 0; color: #43554a; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .post-timeline { grid-template-columns: 1fr; gap: 0; }
+  .post-timeline li { flex-direction: row; align-items: start; border-top: 0; border-left: 2px solid #cad3ce; padding: 0 0 16px 14px; gap: 12px; }
+  .post-step-marker { flex-shrink: 0; }
+  .post-timeline li:last-child { padding-bottom: 0; }
+  .post-tracking-meta { grid-template-columns: 1fr; }
+  .post-demos .post-chip { flex: 1 1 145px; }
+  .post-order-list > li { padding: 16px; }
+  .post-order-list .shop-secondary { width: 100%; }
+  .post-care-tools .post-actions { gap: 8px; }
+  .post-care-tools .shop-secondary { flex: 1 1 180px; font-size: .875rem; }
+  .post-map-switch .post-chip { flex: 1; }
+}

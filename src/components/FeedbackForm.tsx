@@ -2,14 +2,19 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Arrow } from "./ui"
 import LineIcon from "./LineIcon"
 import { catalog } from "../data/catalog"
+import { useCareTickets } from "../store/useCareTickets"
+import { useShop } from "../store/ShopContext"
+import { CareLocalNotice } from "./shop/CareTools"
 import {
-  createFolio, emptyRequest, minMessageLength, requestMailto, requestTypes, validateRequest,
+  emptyRequest, minMessageLength, requestMailto, requestTypes, validateRequest,
   type FeedbackErrors, type FeedbackRequest,
 } from "../data/customer-care"
 
 const fieldOrder: (keyof FeedbackRequest)[] = ["name", "email", "message", "consent"]
 
 export default function FeedbackForm() {
+  const { save, error: storageError } = useCareTickets()
+  const { openSupport } = useShop()
   const [request, setRequest] = useState<FeedbackRequest>(emptyRequest)
   const [errors, setErrors] = useState<FeedbackErrors>({})
   const [sent, setSent] = useState<{ folio: string; href: string; summary: string } | null>(null)
@@ -32,11 +37,12 @@ export default function FeedbackForm() {
       document.getElementById(`fb-${first}`)?.focus()
       return
     }
-    const folio = createFolio(request.type, new Date(), Math.floor(Math.random() * 10_000))
+    const ticket = save(request)
+    if (!ticket) return
+    const folio = ticket.folio
     const href = requestMailto(request, folio)
     const type = requestTypes.find((item) => item.id === request.type)!.label
     setSent({ folio, href, summary: `${type} · ${request.product || "Atención general"}` })
-    window.location.href = href
   }
 
   if (sent) {
@@ -46,9 +52,11 @@ export default function FeedbackForm() {
         <span className="mono">FOLIO DE SEGUIMIENTO</span>
         <strong className="care-folio">{sent.folio}</strong>
         <span className="care-summary">{sent.summary}</span>
-        <p>Se abrió tu correo con la solicitud y el folio. Envíala para que podamos responderte en un máximo de 5 días hábiles.</p>
+        <p>Tu solicitud quedó registrada en este navegador. Conserva el folio para consultar su seguimiento local. Si deseas preparar un correo, puedes hacerlo de forma opcional.</p>
+        <CareLocalNotice />
+        <button type="button" className="care-text-button" onClick={() => openSupport("tickets", sent.folio)}>Consultar este folio</button>
         <div className="care-done-actions">
-          <a className="button button-blue" href={sent.href}>Abrir correo de nuevo <Arrow diagonal /></a>
+          <a className="care-text-button" href={sent.href}>Preparar correo (opcional) <Arrow diagonal /></a>
           <button type="button" className="care-text-button" onClick={() => { setRequest(emptyRequest); setSent(null) }}>Registrar otra solicitud</button>
         </div>
       </div>
@@ -109,8 +117,10 @@ export default function FeedbackForm() {
       </div>
       <div className="care-submit">
         <button type="submit" className="button button-orange">Enviar solicitud <LineIcon name="send" size={18} /></button>
-        <p>Se abrirá tu correo con la solicitud y un folio.</p>
+        <p>Guardaremos tu solicitud y generaremos un folio local, sin abrir tu correo.</p>
       </div>
+      <CareLocalNotice />
+      {storageError && <p className="care-error" role="alert">{storageError}</p>}
     </form>
   )
 }

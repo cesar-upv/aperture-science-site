@@ -1,5 +1,6 @@
 import { Brand } from "./ui"
 import { navLinks } from "../data/navigation"
+import StoreTrust from "./shop/StoreTrust"
 export default function Footer() {
   return (
     <footer className="footer">
@@ -28,6 +29,7 @@ export default function Footer() {
           ))}
           <a href="./catalogo.html">Catálogo de productos</a>
         </div>
+        <StoreTrust />
         <div className="footer-bottom">
           <p>
             Aperture Science · Investigación, desarrollo y tecnologías experimentales.

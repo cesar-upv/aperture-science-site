@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { Arrow, SectionLabel } from "./ui"
+import { dismissDialog } from "../utils/dialog-motion"
 import chamber from "../assets/test-chamber.jpg"
 import architecture from "../assets/architecture.jpg"
 import repulsion from "../assets/repulsion.jpg"
@@ -36,6 +37,7 @@ export default function Facilities() {
     if (selected !== null) dialog.current?.showModal()
     else dialog.current?.close()
   }, [selected])
+  const dismiss = () => dismissDialog(dialog.current, () => setSelected(null))
   return (
     <section
       className="facilities section-space"
@@ -91,10 +93,10 @@ export default function Facilities() {
         <dialog
           ref={dialog}
           className="image-dialog"
-          onCancel={() => setSelected(null)}
+          onCancel={event => { event.preventDefault(); dismiss() }}
           onClose={() => setSelected(null)}
           onClick={(event) => {
-            if (event.target === dialog.current) setSelected(null)
+            if (event.target === dialog.current) dismiss()
           }}
           aria-labelledby="dialog-title"
         >
@@ -102,7 +104,7 @@ export default function Facilities() {
             <div className="dialog-content">
               <button
                 className="dialog-close"
-                onClick={() => setSelected(null)}
+                onClick={dismiss}
                 aria-label="Cerrar imagen"
               >
                 ×
