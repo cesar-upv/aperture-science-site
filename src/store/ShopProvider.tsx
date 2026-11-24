@@ -49,7 +49,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (previous + amount > MAX_QUANTITY) throw new Error(`El máximo por opción es ${MAX_QUANTITY} unidades.`)
       return { ...latest, cart: setQuantity(latest.cart, id, previous + amount) }
     })
-    playSound(ok ? "added" : "error")
+    playSound(ok ? "teleport" : "error")
     if (ok) notify(`${productById(id)!.name} agregado al carrito.`)
     return ok
   }

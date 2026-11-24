@@ -2,6 +2,9 @@ import React, { useMemo, useState } from "react"
 import ReactDOM from "react-dom/client"
 import { Brand, Arrow } from "./components/ui"
 import LineIcon from "./components/LineIcon"
+import { useGridFlip } from "./utils/useGridFlip"
+import LabStage from "./components/LabStage"
+import LabInterface from "./components/LabInterface"
 import SoundControl from "./components/SoundControl"
 import ProductCard from "./components/ProductCard"
 import ProductDialog from "./components/ProductDialog"
@@ -16,6 +19,7 @@ import { catalog, catalogGroups, contactEmail, interestFreeMonths, type CatalogG
 import "./index.css"
 import "./styles/catalog-page.css"
 import { useLabMotion } from "./utils/useLabMotion"
+import { useFilterIndicator, useStickyHeaderHeight } from "./utils/catalog-chrome"
 
 type Filter = CatalogGroup | "todos"
 type Sort = "destacados" | "menor" | "mayor"
@@ -24,25 +28,48 @@ const offersCount = catalog.filter((item) => item.prior).length
 
 function CatalogPage() {
   useLabMotion()
+  useStickyHeaderHeight()
+  const {grid,change}=useGridFlip()
+  const origin=React.useRef<HTMLElement|null>(null)
+  function openProduct(id:string){
+    const trigger=document.activeElement?.closest("article") || document.getElementById(id)
+    origin.current=trigger?.querySelector<HTMLElement>(".catalog-image,.offer-flash-media,.bundle-art,img") ?? null
+    setSelected(id)
+  }
   const [filter, setFilter] = useState<Filter>("todos")
   const [sort, setSort] = useState<Sort>("destacados")
   const [selected, setSelected] = useState<string | null>(null)
   const [search, setSearch] = useState("")
+  const [query, setQuery] = useState("")
+  const filterBar = useFilterIndicator<HTMLDivElement>(filter)
 
-  const visible = useMemo(() => {
-    const items = catalog.filter((item) => (filter === "todos" || item.group === filter) && matchesCatalogSearch(item, search))
-    if (sort === "menor") return [...items].sort((a, b) => a.price - b.price)
-    if (sort === "mayor") return [...items].sort((a, b) => b.price - a.price)
+  function list(category: Filter, order: Sort, term: string) {
+    const items = catalog.filter((item) => (category === "todos" || item.group === category) && matchesCatalogSearch(item, term))
+    if (order === "menor") return [...items].sort((a, b) => a.price - b.price)
+    if (order === "mayor") return [...items].sort((a, b) => b.price - a.price)
     return items
-  }, [filter, sort, search])
+  }
+  const visible = useMemo(() => list(filter,sort,query), [filter, sort, query])
+  function updateList(category: Filter, order: Sort, term: string, update: () => void) {
+    const next=list(category,order,term)
+    if (next.length !== visible.length || next.some((item,index)=>item.id!==visible[index].id)) change(update)
+    else update()
+  }
+  React.useEffect(()=>{
+    if (search === query) return
+    const timer=window.setTimeout(()=>updateList(filter,sort,search,()=>setQuery(search)),140)
+    return ()=>clearTimeout(timer)
+  },[search,query,filter,sort])
   // Browse within the visible results when possible; offers can open items hidden by the filter.
   const dialogItems = visible.some((item) => item.id === selected) ? visible : catalog
   const filters = [{ id: "todos" as Filter, label: "Todos" }, ...catalogGroups]
 
   return (
     <>
+      <LabInterface />
       <a className="skip-link" href="#productos">Saltar al catálogo</a>
       <header className="catalog-header">
+        <i className="reading-progress" aria-hidden="true" />
         <nav className="wrap catalog-nav" aria-label="Navegación del catálogo">
           <a href="./index.html#inicio" aria-label="Aperture Science, volver al inicio"><Brand /></a>
           <div className="catalog-nav-links">
@@ -63,6 +90,7 @@ function CatalogPage() {
               <span className="hero-ring ring-blue" />
               <span className="art-model mono">ASHPD / v2.4</span>
               <img src={portalGun} alt="" />
+              <LabStage kind="showroom" />
             </div>
             <span className="mono catalog-eyebrow">APERTURE SCIENCE / NUESTROS PRODUCTOS Y SERVICIOS</span>
             <h1 id="catalog-hero-title">El futuro<br /><span>está en catálogo.</span></h1>
@@ -83,7 +111,7 @@ function CatalogPage() {
           </div>
         </section>
 
-        <CatalogOffers onOpen={setSelected} />
+        <CatalogOffers onOpen={openProduct} />
 
         <section className="catalog-section wrap" id="productos" aria-labelledby="catalog-title">
           <div className="catalog-section-head">
@@ -91,11 +119,12 @@ function CatalogPage() {
             <p>Consulta precio, cambios y entrega. Toca la imagen para ver la ficha completa.</p>
           </div>
           <div className="catalog-toolbar">
-            <div className="catalog-filters" role="group" aria-label="Filtrar por tipo">
+            <div ref={filterBar} className="catalog-filters" role="group" aria-label="Filtrar por tipo">
+              <span className="catalog-filter-indicator" aria-hidden="true" />
               {filters.map((option) => {
                 const count = option.id === "todos" ? catalog.length : catalog.filter((item) => item.group === option.id).length
                 return (
-                  <button type="button" key={option.id} aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>
+                  <button type="button" key={option.id} aria-pressed={filter === option.id} onClick={() => updateList(option.id,sort,query,()=>setFilter(option.id))}>
                     {option.label}<span className="mono">{count}</span>
                   </button>
                 )
@@ -104,7 +133,7 @@ function CatalogPage() {
             <label className="shop-search" htmlFor="catalog-search"><span className="mono">Buscar</span><input id="catalog-search" type="search" value={search} maxLength={120} onChange={event => setSearch(event.target.value)} placeholder="Nombre o categoría" /></label>
             <label className="catalog-sort">
               <span className="mono">Ordenar</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+              <select value={sort} onChange={event => updateList(filter,event.target.value as Sort,query,()=>setSort(event.target.value as Sort))}>
                 <option value="destacados">Destacados</option>
                 <option value="menor">Precio: menor a mayor</option>
                 <option value="mayor">Precio: mayor a menor</option>
@@ -112,10 +141,10 @@ function CatalogPage() {
             </label>
           </div>
           <p className="catalog-count mono" aria-live="polite">Mostrando {visible.length} de {catalog.length} opciones</p>
-          {!visible.length && <p className="shop-search-empty">No encontramos opciones con esa búsqueda y filtro. <button type="button" className="shop-text-button" onClick={() => { setSearch(""); setFilter("todos") }}>Mostrar todo el catálogo</button></p>}
-          <div className="catalog-grid">
+          {!visible.length && <p className="shop-search-empty">No encontramos opciones con esa búsqueda y filtro. <button type="button" className="shop-text-button" onClick={() => { updateList("todos",sort,"",()=>{setSearch("");setQuery("");setFilter("todos")}) }}>Mostrar todo el catálogo</button></p>}
+          <div ref={grid} className="catalog-grid">
             {visible.map((item) => (
-              <ProductCard key={item.id} item={item} position={catalog.indexOf(item) + 1} total={catalog.length} onOpen={() => setSelected(item.id)} />
+              <ProductCard key={item.id} item={item} position={catalog.indexOf(item) + 1} total={catalog.length} onOpen={() => openProduct(item.id)} />
             ))}
             {/* Fills the free cells of the last row; CSS reads the remainder for 3 and 2 columns. */}
             <aside className="catalog-custom" data-rem3={(3 - (visible.length % 3)) % 3} data-rem2={visible.length % 2} aria-labelledby="custom-title">
@@ -146,7 +175,7 @@ function CatalogPage() {
         </section>
       </main>
       <footer className="catalog-footer"><div className="wrap"><span>APERTURE SCIENCE / CATÁLOGO DE PRODUCTOS Y SERVICIOS</span><a href="./index.html#inicio">Volver al inicio ↑</a></div><div className="wrap"><StoreTrust /></div></footer>
-      <ProductDialog items={dialogItems} selectedId={selected} onSelect={setSelected} onClose={() => setSelected(null)} />
+      <ProductDialog origin={origin.current} items={dialogItems} selectedId={selected} onSelect={setSelected} onClose={() => setSelected(null)} />
     </>
   )
 }

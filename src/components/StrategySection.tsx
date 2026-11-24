@@ -1,10 +1,12 @@
 import { philosophy, swot, webContent } from "../data/strategy"
-import chamber from "../assets/test-chamber.jpg"
-import architecture from "../assets/architecture.jpg"
-import repulsion from "../assets/repulsion.jpg"
+import chamber from "../assets/test-chamber.webp"
+import architecture from "../assets/architecture.webp"
+import architectureSmall from "../assets/architecture-small.webp"
+import repulsion from "../assets/repulsion.webp"
 import portalGun from "../assets/portal-gun-polished.webp"
-import atlas from "../assets/atlas.png"
+import atlas from "../assets/atlas.webp"
 import { ScienceMark } from "./ScienceVisuals"
+import { cardTilt } from "../utils/card-tilt"
 
 const chapters = [
   ["filosofia", "Filosofía"], ["panorama", "Panorama"], ["objetivos", "Objetivos"],
@@ -55,6 +57,7 @@ export default function StrategySection() {
           <div className="philosophy-flashcards">{philosophy.values.map((value, i) => <article
             className="philosophy-flashcard"
             key={value.title}
+            {...cardTilt}
             tabIndex={0}
             aria-label={`${value.title}. ${webContent.values[i]} ${value.description}`}
           >
@@ -82,7 +85,7 @@ export default function StrategySection() {
           <div className="story-side">
             <span className="chapter-label mono">02 / LEER EL ENTORNO</span><h3 id="panorama-title">Nuestro panorama</h3>
             <p>Fortalezas, retos y oportunidades del entorno.</p>
-            <figure className="panorama-window"><img src={architecture} alt="Estructuras e instalaciones de investigación de Aperture Science" loading="lazy" /><figcaption className="mono">UNA NUEVA PERSPECTIVA ↗</figcaption></figure>
+            <figure className="panorama-window"><img src={architecture} srcSet={`${architectureSmall} 800w, ${architecture} 1920w`} sizes="(max-width: 700px) 90vw, 50vw" alt="Estructuras e instalaciones de investigación de Aperture Science" loading="lazy" /><figcaption className="mono">UNA NUEVA PERSPECTIVA ↗</figcaption></figure>
           </div>
           <div className="company-grid two panorama-grid">{swot.map((group, i) => <article className={`company-card panorama-${group.id}`} key={group.id}><div className="panorama-card-top"><span className="mono">{group.context}</span><ScienceMark kind={i === 0 ? "spark" : i === 1 ? "orbit" : i === 2 ? "calibrate" : "shield"} /></div><h4>{group.title}</h4><ul>{group.items.map(item => <li key={item.title}>{item.title}</li>)}</ul></article>)}</div>
         </div>

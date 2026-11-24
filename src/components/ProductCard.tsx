@@ -38,10 +38,17 @@ export default function ProductCard({ item, position, total, onOpen }: { item: C
           : <img src={catalogImage(item)} alt={item.imageDescription} loading="lazy" width="1536" height="1024" />}
         {discount > 0 && <span className="catalog-offer">−{discount}%</span>}
         <span className="catalog-number mono">{String(position).padStart(2, "0")} / {total}</span>
+        <span className="card-readout mono" aria-hidden="true">{item.id} · Inspeccionar</span>
         <span className="catalog-zoom"><LineIcon name="expand" size={18} /></span>
       </button>
       <div className="catalog-card-body">
+        <div className="catalog-card-head">
         <span className="mono catalog-category">{item.category}</span>
+        <span className="mono catalog-serial">
+          AS-{item.id.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase()}-
+          {String(position).padStart(2, "0")}
+        </span>
+      </div>
         <h3 id={`${item.id}-title`}>{item.name}</h3>
         <p className="catalog-description">{item.description}</p>
         <PriceTag item={item} />

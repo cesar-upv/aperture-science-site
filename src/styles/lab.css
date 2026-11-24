@@ -75,7 +75,7 @@
 }
 .shop-dialog-head h2 { letter-spacing: -.015em; }
 .shop-dialog::backdrop,.product-dialog::backdrop { background: #091824c9; }
-.catalog-filters button,.post-chip,.catalog-card,.offer-flash,.offer-tile { transition-property: transform, opacity; }
+.post-chip,.catalog-card,.offer-flash,.offer-tile { transition-property: transform, opacity; }
 
 .inspection-toggle,.inspect-full-toggle {
   display: inline-flex; align-items: center; align-self: start; gap: 9px; min-height: 40px; padding: 6px 12px;
@@ -86,7 +86,9 @@
 .inspection-switch::before { content:""; width: 8px; background: #6b8190; }
 .inspection-toggle[aria-pressed=true] { border-color: #397caa; background: #e1f1fb; }
 .inspection-toggle[aria-pressed=true] .inspection-switch::before { transform: translateX(9px); background: #1266a3; }
-.inspect-full-toggle { position: absolute; bottom: 12px; right: 145px; }
+/* Stacked above the zoom control instead of offset by a guessed width, so
+   the HUD never overlaps when either label grows. */
+.inspect-full-toggle { position: absolute; bottom: 60px; right: 16px; }
 .inspection { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0,1fr) auto; padding: 48px 12px 60px; gap: 8px; background: #1c303e; }
 .inspection-field { display: grid; place-items: center; container-type: size; min-height: 0; }
 .inspection-plate { position: relative; width: min(100cqw,calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); background: radial-gradient(ellipse,#e5eff4,#9db3c2); }
@@ -110,7 +112,7 @@
 .tracking-qr { display: flex; align-items: center; gap: 12px; width: fit-content; color: #214255; font: .85rem var(--font-mono); break-inside: avoid; }
 .tracking-qr svg { background: white; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.catalog-card,.offer-tile,.offer-flash) { transition: transform .22s ease-out; overflow: clip; }
+  :is(.catalog-card,.offer-tile,.offer-flash) { transition: none; overflow: clip; }
   :is(.catalog-card,.offer-tile,.offer-flash)[data-tilt=active] { transform: perspective(1200px) rotateX(var(--pitch)) rotateY(var(--yaw)); }
   :is(.catalog-card,.offer-tile,.offer-flash)::after { content: ""; position: absolute; top: -140px; left: -140px; width: 280px; height: 280px; background: radial-gradient(ellipse,#d8f0ff3d,transparent 67%); z-index: 1; pointer-events: none; opacity: 0; }
   [data-tilt=active]:is(.catalog-card,.offer-tile,.offer-flash)::after { transform: translate3d(var(--glint-x),var(--glint-y),0); opacity: 1; }
@@ -172,4 +174,39 @@
   .tracking-qr { color: black; gap: 3mm; }
   .tracking-qr svg { width: 25mm; height: 25mm; }
   .shop-dialog,.product-dialog { animation: none !important; }
+}
+
+/* Test-subject selector in the chamber toolbar. Sits between the chamber label
+   and the status readout, and wraps onto its own row on narrow screens. */
+.demo-toolbar { flex-wrap: wrap; }
+.demo-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  order: 3;
+  flex-basis: 100%;
+}
+.demo-subject {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid #3c6075;
+  background: #0d1f2c;
+  color: #bcd9e8;
+  font: 0.78rem var(--font-mono);
+  letter-spacing: 0.045em;
+  cursor: pointer;
+}
+.demo-subject:hover { border-color: #76c6ec; color: #e6f7ff; }
+.demo-subject[aria-pressed="true"] {
+  background: #cdeeff;
+  border-color: #cdeeff;
+  color: #0a1e2b;
+  font-weight: 600;
+}
+@media (min-width: 760px) {
+  .demo-subjects { order: 2; flex-basis: auto; }
+  .demo-toolbar .demo-state { order: 3; }
+}
+@media (max-width: 420px) {
+  .demo-subject { flex: 1 1 auto; justify-content: center; text-align: center; }
 }

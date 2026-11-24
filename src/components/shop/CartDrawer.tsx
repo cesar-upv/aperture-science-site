@@ -4,6 +4,8 @@ import { formatPrice } from "../../data/catalog"
 import { calculateTotals, FREE_SHIPPING_FROM, MAX_QUANTITY, productById, SHIPPING_RATES, shippingMethods } from "../../store/commerce"
 import { useShop } from "../../store/ShopContext"
 import ShopDialog from "./ShopDialog"
+import InstrumentNumber from "../InstrumentNumber"
+import { canAnimate } from "../../utils/gallery-motion"
 import OrderSummary from "./OrderSummary"
 
 export default function CartDrawer({ onCheckout, onReceipt }: { onCheckout: () => void; onReceipt: () => void }) {
@@ -24,7 +26,14 @@ export default function CartDrawer({ onCheckout, onReceipt }: { onCheckout: () =
           return <li key={item.id} className="shop-line"><img src={catalogImage(item)} alt="" width="84" height="70" /><div className="shop-line-info"><h3>{item.name}</h3><p>{formatPrice(item.price)} {item.priceUnit}</p>
             <div className="shop-line-controls"><div className="shop-quantity" role="group" aria-label={`Cantidad de ${item.name}`}>
               <button type="button" disabled={line.quantity <= 1} aria-label={`Disminuir cantidad de ${item.name}`} onClick={() => quantity(item.id, line.quantity - 1)}>−</button><span aria-live="polite">{line.quantity}</span><button type="button" disabled={line.quantity >= MAX_QUANTITY} aria-label={`Aumentar cantidad de ${item.name}`} onClick={() => quantity(item.id, line.quantity + 1)}>+</button>
-            </div><button type="button" className="shop-text-button" onClick={() => quantity(item.id, 0)} aria-label={`Eliminar ${item.name}`}>Eliminar</button></div><strong className="shop-line-total">{formatPrice(item.price * line.quantity)}</strong>
+            </div><button type="button" className="shop-text-button" onClick={event => {
+              const row=event.currentTarget.closest("li")
+              if(!row || !canAnimate()){quantity(item.id,0);return}
+              if(row.dataset.removing)return
+              row.dataset.removing="true"
+              const fx=row.animate([{height:row.offsetHeight+"px",opacity:1},{height:"0px",opacity:0,paddingBlock:"0px"}],{duration:170,easing:"ease-in"})
+              fx.onfinish=()=>{delete row.dataset.removing;quantity(item.id,0)}
+            }} aria-label={`Eliminar ${item.name}`}>Eliminar</button></div><strong className="shop-line-total"><InstrumentNumber value={item.price * line.quantity} /></strong>
           </div></li>
         })}</ul>
         <button type="button" className="shop-text-button" onClick={clear}>Vaciar carrito</button>
@@ -33,7 +42,13 @@ export default function CartDrawer({ onCheckout, onReceipt }: { onCheckout: () =
           <small>Prueba APERTURE10 (10%) o CAKE20 (20%). Un cupón por compra, sobre el precio vigente.</small><p role="status">{couponFeedback}</p>
           {state.coupon && <p>{state.coupon} activo · <button type="button" className="shop-text-button" onClick={() => { if (applyCoupon("")) { setCode(""); setCouponFeedback("Cupón eliminado.") } }}>Quitar</button></p>}
         </form>
-        <OrderSummary totals={totals} />
+        {shippingMethods(state.cart).includes("standard") && <div className="shipping-meter">
+          {totals.subtotal-totals.discount >= FREE_SHIPPING_FROM
+            ? <strong>Envío estándar gratis desbloqueado</strong>
+            : <>Faltan <InstrumentNumber value={FREE_SHIPPING_FROM-totals.subtotal+totals.discount} /> para el envío estándar gratis.</>}
+          <progress aria-label="Progreso hacia el envío estándar gratis" max={FREE_SHIPPING_FROM} value={Math.min(FREE_SHIPPING_FROM,totals.subtotal-totals.discount)} />
+        </div>}
+        <OrderSummary totals={totals} animated />
         <p className="shop-help">Envío estándar gratis desde {formatPrice(FREE_SHIPPING_FROM)} después de descuentos. En otro caso, {formatPrice(SHIPPING_RATES.standard)}; Express, {formatPrice(SHIPPING_RATES.express)}. El paquete Desplazamiento Seguro conserva su envío premium sin costo. Revisa las opciones finales al continuar.</p>
         <button type="button" className="button button-blue shop-primary" onClick={onCheckout}>Continuar con la compra</button>
       </>}

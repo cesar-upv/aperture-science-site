@@ -1,0 +1,293 @@
+.catalog-card .card-readout {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  max-width: calc(100% - 24px);
+  padding: 5px 9px;
+  color: #d2eafb;
+  background: #0d2331ec;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.catalog-image:focus-visible .card-readout,
+.catalog-image:hover .card-readout {
+  opacity: 1;
+  transform: none;
+}
+.catalog-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    0deg,
+    transparent 48.5%,
+    #a3edffba 50%,
+    transparent 50.5%
+  );
+}
+.offer-flash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border: 1px solid #ff9738;
+  box-shadow: inset 0 0 18px #f3903022;
+}
+.offer-badge {
+  box-shadow: inset 3px 0 #fff4ca;
+}
+.product-dialog-media .departing-product {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  object-fit: contain;
+}
+.product-dialog-media .product-dialog-zoom,
+.product-dialog-media figcaption,
+.product-dialog-media .inspect-full-toggle {
+  z-index: 2;
+}
+.target-lock {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 1px dashed #e38e36;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.product-flight {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  transform-origin: top left;
+  overflow: hidden;
+  border: 1px solid #8adfff;
+  background: radial-gradient(ellipse, #d2e2ed, #647f92);
+  box-shadow: 0 0 13px #ff9e555c;
+}
+.product-flight img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cart-transfer {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 200;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid #8be2ff;
+  box-shadow:
+    0 0 0 4px #ff9f634d,
+    0 0 20px #219ddb;
+  background: #112b3b;
+  overflow: hidden;
+}
+.cart-transfer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gallery-handoff {
+  position: absolute;
+  pointer-events: none;
+  inset: 17% 11%;
+  border-radius: 50%;
+  border: 1px solid #75e6ff;
+  box-shadow:
+    0 0 12px #9be6ff,
+    inset 0 0 24px #ffac72;
+  z-index: 4;
+}
+.product-dialog[data-exiting] .product-dialog-layout,
+.product-dialog[data-exiting]::backdrop {
+  animation: gallery-release 0.23s ease-in both;
+}
+@keyframes gallery-release {
+  to {
+    opacity: 0;
+  }
+}
+.product-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.44;
+  background: linear-gradient(
+    134deg,
+    transparent 36%,
+    #a8edff63 47%,
+    transparent 58%
+  );
+  background-size: 200% 100%;
+}
+.product-dialog-media[data-group="servicios"] .product-atmosphere {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 17px,
+    #b5dbef48 18px,
+    transparent 19px
+  );
+}
+.product-dialog-media[data-group="paquetes"] .product-atmosphere {
+  background: radial-gradient(
+    ellipse at 40% 48%,
+    transparent 54%,
+    #4bcde54d 58%,
+    transparent 68%
+  );
+}
+.product-dialog-media[data-item="torreta-centinela"] .product-atmosphere {
+  background: linear-gradient(
+    0deg,
+    transparent 48.9%,
+    #ff4555a6 50%,
+    transparent 51%
+  );
+}
+.product-dialog-media[data-item="rejilla-emancipacion"] .product-atmosphere {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 9px,
+    #95eaff66 10px,
+    transparent 12px
+  );
+}
+.product-dialog-media[data-item^="gel-"] .product-atmosphere {
+  background:
+    radial-gradient(circle at 28% 74%, #78d9ffad 0 1.5%, transparent 2%),
+    radial-gradient(circle at 68% 50%, #78d9ffad 0 1%, transparent 1.8%),
+    radial-gradient(circle at 48% 82%, #8dedff99 0 0.6%, transparent 1.2%);
+}
+.product-dialog-media[data-item="gel-propulsion"] .product-atmosphere {
+  filter: hue-rotate(172deg);
+}
+.product-dialog-media[data-item="botas-caida-libre"] .product-atmosphere {
+  background: repeating-radial-gradient(
+    ellipse at 50% 92%,
+    transparent 0 13px,
+    #73b5d68c 14px,
+    transparent 16px
+  );
+}
+.product-dialog-media:has(.inspection) .product-atmosphere {
+  display: none;
+}
+.inspection-field {
+  overflow: clip;
+}
+.inspection-field[data-zoomed="true"] {
+  touch-action: none;
+  cursor: grab;
+}
+.inspection-controls {
+  position: absolute;
+  right: 15px;
+  top: 61px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 5;
+  border: 1px solid #80a5bb;
+  background: #102736ec;
+  color: #f4fbfd;
+  font: 0.75rem var(--font-mono);
+}
+.inspection-controls button {
+  width: 38px;
+  height: 40px;
+  background: transparent;
+  border: 0;
+  color: #e2f5ff;
+  font-size: 1.15rem;
+}
+.inspection-controls button:hover {
+  background: #335b73;
+}
+.inspection-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.inspection-leader path {
+  fill: none;
+  stroke: #fbaf72;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inspection-leader path {
+    animation: cota 0.45s ease-out both;
+  }
+  .product-atmosphere {
+    animation: ambient-optics 4.3s ease-in-out infinite;
+  }
+  .product-dialog-media[data-item="torreta-centinela"] .product-atmosphere {
+    animation: optical-scan 3.2s ease-in-out infinite;
+  }
+  .product-dialog-media[data-item^="gel-"] .product-atmosphere {
+    animation: bubble-rise 4s ease-in infinite;
+  }
+}
+@keyframes ambient-optics {
+  50% {
+    opacity: 0.16;
+    transform: scale(1.06);
+  }
+}
+@keyframes optical-scan {
+  0%,
+  100% {
+    translate: 0 -25%;
+    opacity: 0.1;
+  }
+  50% {
+    translate: 0 26%;
+    opacity: 0.65;
+  }
+}
+@keyframes bubble-rise {
+  from {
+    translate: 0 11%;
+    opacity: 0.3;
+  }
+  to {
+    translate: 0 -35%;
+    opacity: 0;
+  }
+}
+.shop-line {
+  overflow: hidden;
+}
+.shop-success-mark {
+  outline: 1px dashed #3486a3;
+  outline-offset: 4px;
+}

@@ -8,7 +8,12 @@ export default defineConfig({
   // Relative output URLs work at / and /any-github-repository/.
   base: "./",
   build: {
-    rollupOptions: {
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [
+        {name:"three",test:/[\\/]node_modules[\\/]three[\\/]/},
+        {name:"gsap",test:/[\\/]node_modules[\\/]gsap[\\/]/},
+        {name:"lenis",test:/[\\/]node_modules[\\/]lenis[\\/]/},
+      ] } },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         catalogo: fileURLToPath(new URL("./catalogo.html", import.meta.url)),

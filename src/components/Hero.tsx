@@ -1,13 +1,38 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import type { CSSProperties, PointerEvent } from "react"
+import LabStage from "./LabStage"
+import { playSound } from "../utils/sound"
 import { Arrow } from "./ui"
 import portalGun from "../assets/portal-gun-polished.webp"
-import chamber from "../assets/test-chamber.jpg"
-import architecture from "../assets/architecture.jpg"
+import chamber from "../assets/test-chamber.webp"
+import architecture from "../assets/architecture.webp"
+
+gsap.registerPlugin(ScrollTrigger)
 
 export default function Hero() {
   const [portal, setPortal] = useState<"blue" | "orange">("blue")
+  const [pulse, setPulse] = useState(0)
+  function spectrum(color: "blue"|"orange") { setPortal(color); setPulse(n=>n+1); playSound("portal") }
   const art = useRef<HTMLDivElement>(null)
+  const section = useRef<HTMLElement>(null)
+  const scroll = useRef(0)
+  useEffect(() => {
+    const media = gsap.matchMedia()
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!section.current) return
+      const progress = { value: 0 }
+      const tween = gsap.to(progress, {
+        value: 1,
+        ease: "none",
+        onUpdate: () => { scroll.current = progress.value },
+        scrollTrigger: { trigger: section.current, start: "top top", end: "+=550", scrub: true },
+      })
+      return () => { tween.scrollTrigger?.kill(); tween.kill(); scroll.current = 0 }
+    })
+    return () => media.revert()
+  }, [])
   function move(event: PointerEvent<HTMLDivElement>) {
     if (
       event.pointerType !== "mouse" ||
@@ -27,6 +52,7 @@ export default function Hero() {
   const orange = portal === "orange"
   return (
     <section
+      ref={section}
       className={`hero portal-state-${portal}`}
       id="inicio"
       aria-labelledby="hero-title"
@@ -41,9 +67,9 @@ export default function Hero() {
             <span>EL SIGUIENTE SALTO DE LA CIENCIA</span>
           </div>
           <h1 id="hero-title">
-            La realidad.
+            <span className="kinetic-line">La realidad.</span>
             <br />
-            <span className="hero-blue">
+            <span className="hero-blue kinetic-line">
               Sin límites<span className="orange-period">.</span>
             </span>
           </h1>
@@ -94,6 +120,8 @@ export default function Hero() {
               fetchPriority="high"
             />
           </div>
+          <LabStage kind="hero" mode={portal} scroll={scroll} />
+          {pulse>0 && <i className="spectrum-wave" key={pulse} aria-hidden="true" />}
           <div className="hero-portal-selector">
             <span className="mono" aria-live="polite">
               {orange ? "02 / ESPECTRO NARANJA" : "01 / ESPECTRO AZUL"}
@@ -102,7 +130,7 @@ export default function Hero() {
               <button
                 aria-label="Portal azul"
                 aria-pressed={!orange}
-                onClick={() => setPortal("blue")}
+                onClick={() => spectrum("blue")}
               >
                 <i className="swatch swatch-blue" />
                 <span>AZUL</span>
@@ -110,7 +138,7 @@ export default function Hero() {
               <button
                 aria-label="Portal naranja"
                 aria-pressed={orange}
-                onClick={() => setPortal("orange")}
+                onClick={() => spectrum("orange")}
               >
                 <i className="swatch swatch-orange" />
                 <span>NARANJA</span>

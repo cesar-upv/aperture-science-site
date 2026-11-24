@@ -1,5 +1,5 @@
-import atlas from "../assets/atlas.png"
-import pbody from "../assets/p-body.png"
+import atlas from "../assets/atlas.webp"
+import pbody from "../assets/p-body.webp"
 
 type MarkKind = "portal" | "spark" | "orbit" | "calibrate" | "shield"
 

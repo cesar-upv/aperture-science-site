@@ -6,6 +6,7 @@ import { CartButton } from "./shop/ShopButtons"
 export default function Navigation() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState("")
+  const sector=navLinks.findIndex(link=>link.id===active)
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -44,6 +45,7 @@ export default function Navigation() {
         Saltar al contenido
       </a>
       <header className="site-header">
+        <i className="reading-progress" aria-hidden="true" />
         <nav className="wrap nav-bar" aria-label="Navegación principal">
           <a
             href="#inicio"
@@ -66,6 +68,7 @@ export default function Navigation() {
             ))}
             <a className="catalog-nav-link" href="./catalogo.html">Catálogo ↗</a>
           </div>
+          {sector>=0 && <span className="active-sector mono" aria-hidden="true">Sector {String(sector+2).padStart(2,"0")} / {navLinks[sector].label}</span>}
           <SoundControl />
           <CartButton />
           <button

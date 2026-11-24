@@ -1,4 +1,6 @@
-.company-section { padding: 88px 0; overflow-wrap: anywhere; }
+/* Matches .section-space so the corporate bands and the Portal-flavoured
+   sections keep one scroll cadence down the whole page. */
+.company-section { padding: 100px 0; overflow-wrap: anywhere; }
 .company-dark { --company-line: #355361; --company-muted: #bad0db; --company-card: #102532; --company-accent: #88dfff; background: #081923; color: #eef8fc; }
 .company-light { --company-line: #b8cbd2; --company-muted: #435c67; --company-card: #fff; --company-accent: #076395; background: #edf3f4; color: #162f3d; }
 .company-heading { max-width: 880px; margin-bottom: 56px; }

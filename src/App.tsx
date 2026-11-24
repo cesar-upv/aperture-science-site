@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useLabMotion } from "./utils/useLabMotion"
+import LabInterface from "./components/LabInterface"
 import Navigation from "./components/Navigation"
 import Hero from "./components/Hero"
 import Product from "./components/Product"
@@ -28,15 +29,14 @@ export default function App() {
   }, [])
   return (
     <div className={`aperture-site ${motion ? "motion-on" : "motion-off"}`}>
+      <LabInterface />
       <Navigation />
       <main id="contenido">
         <Hero />
         <div className="science-strip">
-          <div className="wrap">
-            <span>LA CIENCIA NO SE DETIENE.</span>
-            <span className="strip-icon">✻</span>
-            <span>USTED TAMPOCO.</span>
-          </div>
+          <div className="marquee-belt">{Array.from({length:8},(_,i)=><div className="marquee-cell" key={i} aria-hidden={i ? true : undefined}>
+            <span>LA CIENCIA NO SE DETIENE.</span><i className="marquee-mark" aria-hidden="true" /><span>USTED TAMPOCO.</span><i className="marquee-mark" aria-hidden="true" />
+          </div>)}</div>
         </div>
         <Product />
         <PortalDemo />

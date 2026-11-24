@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
+import DeliveryFlightMap from "./DeliveryFlightMap"
 import { demoGuides, findTracking } from "../../data/order-tracking"
 import { shippingLabels, type Order } from "../../store/commerce"
 
@@ -20,6 +21,7 @@ export default function OrderTracker({ orders, initialFolio = "" }: { orders: Or
     {result && <div className="post-tracking-result">
       <p className="mono post-folio">{result.folio}</p>
       {result.status === "delayed" && <p className="post-delay">Calibración adicional en curso. La salida se reprogramó para validar el emisor; consulta la nueva fecha estimada.</p>}
+      <DeliveryFlightMap key={result.folio} result={result} />
       <div className="tracking-progress" aria-hidden="true"><i key={result.folio} style={{ transform: `scaleX(${result.currentStep / (result.steps.length - 1)})` }} /></div>
       <ol className="post-timeline" aria-label="Etapas del pedido">{result.steps.map((step, index) => <li key={step} data-state={index < result.currentStep || result.status === "delivered" ? "complete" : index === result.currentStep ? "current" : "pending"} aria-current={index === result.currentStep ? "step" : undefined}><span className="post-step-marker" aria-hidden="true">{index < result.currentStep || result.status === "delivered" ? "✓" : index + 1}</span><span>{step}<small>{index < result.currentStep || result.status === "delivered" ? "Completado" : index === result.currentStep ? "Etapa actual" : "Pendiente"}</small></span></li>)}</ol>
       <dl className="post-tracking-meta"><div><dt>{result.status === "delivered" ? "Finalización registrada" : result.method === "pickup" ? "Recolección estimada" : result.method === "onsite" ? "Servicio estimado" : "Entrega estimada"}</dt><dd>{date(result.estimatedAt)}</dd></div><div><dt>Modalidad</dt><dd>{shippingLabels[result.method]}</dd></div></dl>

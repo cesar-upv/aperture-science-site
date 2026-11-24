@@ -8,8 +8,18 @@
 .shop-add-featured:hover { background: var(--orange); border-color: var(--orange); color: #141c18; }
 .catalog-actions .shop-add-control { flex-basis: 100%; }
 .shop-product-purchase { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 0 0 18px; }
-.shop-product-purchase label { display: grid; gap: 6px; font-size: .875rem; }
-.shop-product-purchase input { width: 80px; min-height: 44px; padding: 8px; border: 1px solid #c4cec6; background: white; }
+.shop-product-purchase label { font-size: .875rem; }
+.quantity-field { display: grid; gap: 6px; }
+/* Touch stepper around the native number input: the input keeps its label,
+   its id and its keyboard behaviour, the buttons just drive it. */
+.quantity-stepper { display: inline-flex; align-items: stretch; border: 1px solid #c4cec6; background: #fff; box-shadow: inset 0 1px #fff, 0 1px 2px #16303f0f; }
+.quantity-stepper button { width: 44px; min-height: 44px; border: 0; background: transparent; color: #28363c; font-size: 1.15rem; line-height: 1; cursor: pointer; transition: background .18s, color .18s; }
+.quantity-stepper button:hover:not(:disabled) { background: #e8f1f7; color: var(--blue); }
+.quantity-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.shop-product-purchase input { width: 62px; min-height: 44px; padding: 8px 4px; border: 0; border-inline: 1px solid #dbe3e2; background: transparent; text-align: center; font-variant-numeric: tabular-nums; }
+.shop-product-purchase input::-webkit-outer-spin-button,
+.shop-product-purchase input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.shop-product-purchase input[type="number"] { appearance: textfield; }
 .shop-search { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 210px; }
 .shop-search .mono { color: #526858; font-size: .75rem; text-transform: uppercase; }
 .shop-search input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #c4cec6; padding: 8px 12px; background: white; }
@@ -55,12 +65,15 @@
 .shop-totals .shop-total { border-top: 1px solid var(--line); padding-top: 14px; font-size: 1.125rem; font-weight: 700; color: var(--blue); }
 .shop-primary { width: 100%; }
 .shop-last-receipt { border-top: 1px solid var(--line); padding-top: 16px; }
-.shop-checkout fieldset { border: 1px solid var(--line); padding: 18px; min-width: 0; display: grid; gap: 16px; }
-.shop-checkout legend { padding-inline: 8px; font-weight: 600; }
+.shop-checkout fieldset { border: 1px solid var(--line); padding: 18px; min-width: 0; display: grid; gap: 16px; background: linear-gradient(#fff, #fbfcfc); box-shadow: inset 0 1px #fff, 0 1px 2px #16303f0a; }
+.shop-checkout legend { padding-inline: 10px; font: 700 .76rem var(--font-mono); text-transform: uppercase; letter-spacing: .07em; color: #2d4e62; }
+.shop-checkout fieldset:focus-within { border-color: #9cc0d8; box-shadow: inset 0 1px #fff, 0 2px 10px -4px #16303f26; }
 .shop-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .shop-field { display: grid; gap: 7px; font-size: .875rem; }
 .shop-field input,.shop-field select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #bbc9c0; padding: 10px 12px; background: white; }
-.shop-field input[aria-invalid=true] { border-color: #9d2222; }
+.shop-field input:focus-visible, .shop-field select:focus-visible { border-color: var(--blue); }
+.shop-field input[aria-invalid=true] { border-color: #9d2222; background: #fffafa; box-shadow: 0 0 0 3px #9d22221f; }
+.shop-field:has(input[aria-invalid=true]) > span { color: #8f1f1f; font-weight: 600; }
 .shop-radio { display: flex; align-items: flex-start; gap: 10px; padding-block: 6px; font-size: .875rem; cursor: pointer; }
 .shop-radio input { width: 18px; height: 18px; margin: 2px 0; accent-color: var(--blue); flex-shrink: 0; }
 .shop-conditions { border-block: 1px solid var(--line); padding-block: 14px; font-size: .875rem; }
@@ -104,3 +117,44 @@
   .shop-print-root tr,.shop-print-root .shop-totals,.shop-print-root .shop-receipt-conditions p { break-inside: avoid; }
   dialog::backdrop { display: none !important; }
 }
+
+/* Free-shipping gauge: a lit technical bar that switches to a confirmed state
+   the moment the threshold is cleared. The native <progress> is kept for its
+   semantics; only its parts are restyled. */
+.shipping-meter {
+  border: 1px solid #bed0da;
+  padding: 12px 14px;
+  margin-block: 12px;
+  background: linear-gradient(#f5fafc, #e9f3f7);
+  color: #1d3a4e;
+  font-size: .9rem;
+  line-height: 1.5;
+  box-shadow: inset 0 1px #fff;
+}
+.shipping-meter progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 9px;
+  appearance: none;
+  border: 0;
+  background: #d2e1e9;
+}
+.shipping-meter progress::-webkit-progress-bar { background: #d2e1e9; }
+.shipping-meter progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #0b6f98, #3bbbe6);
+  box-shadow: 0 0 10px #36b7e487;
+  transition: width .5s cubic-bezier(.22, .78, .24, 1);
+}
+.shipping-meter progress::-moz-progress-bar { background: linear-gradient(90deg, #0b6f98, #3bbbe6); }
+.shipping-meter strong { display: block; font-weight: 700; }
+.shipping-meter:has(strong) {
+  border-color: #6aae87;
+  background: linear-gradient(#effaf2, #e1f5e8);
+  color: #114b2b;
+}
+.shipping-meter:has(strong) progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #1b7542, #47c37c);
+  box-shadow: 0 0 12px #47c37c87;
+}
+.shipping-meter:has(strong) progress::-moz-progress-bar { background: linear-gradient(90deg, #1b7542, #47c37c); }

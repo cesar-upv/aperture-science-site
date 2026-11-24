@@ -1,0 +1,142 @@
+/* Live optics sit behind the original controls. The photographic plates stay
+   visible while the renderer loads and on devices without an accelerated context. */
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+.lab-stage[data-ready="true"] {
+  opacity: 1;
+}
+.lab-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.product-view .stage-explorer { z-index: 1; }
+/* Horizontal drags orbit the device; vertical gestures still scroll the page. */
+.product-view:has(.stage-explorer[data-ready="true"]) {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.product-view:has(.stage-explorer[data-dragging="true"]) { cursor: grabbing; }
+.product-view:has(.stage-explorer[data-ready="true"]) .product-drag-hint { opacity: 1; }
+.product-drag-hint {
+  position: absolute;
+  right: 14px;
+  top: 52px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  font: 0.68rem var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a9d6ea;
+  background: #0a1822c4;
+  border: 1px solid #39576a;
+  padding: 4px 10px;
+}
+.product-view:has(.stage-explorer[data-ready="true"]) .product-device > img,
+.product-view:has(.stage-explorer[data-ready="true"]) .product-ring { visibility: hidden; }
+.product-view:has(.stage-explorer[data-ready="true"]) .product-hotspot-info {
+  background: #0a1822d4;
+  backdrop-filter: blur(6px);
+  padding: 10px 14px;
+}
+.product-view > .hotspot { z-index: 3; right: auto; transform: translate(-50%, -50%); }
+.product-view > .hotspot:hover { transform: translate(-50%, -50%) scale(1.15); }
+.hero-art .stage-hero {
+  inset: 0 -3% 10%;
+  z-index: 2;
+  mask-image:
+    linear-gradient(0deg, transparent, #000 12% 88%, transparent),
+    linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+  mask-composite: intersect;
+}
+.hero-art:has(.stage-hero[data-ready="true"])
+  :is(.device-parallax, .orbit, .orbital-ticks) {
+  visibility: hidden;
+}
+.hero-art .hero-portal-selector,
+.hero-art .vertical-note,
+.hero-art .portal-coordinate {
+  z-index: 4;
+}
+.hero-art .portal-coordinate {
+  pointer-events: none;
+}
+.hero-art .spectrum-wave {
+  pointer-events: none;
+  position: absolute;
+  left: 40%;
+  top: 30%;
+  width: 22%;
+  aspect-ratio: 1;
+  border: 2px solid var(--hero-color);
+  border-radius: 50%;
+  z-index: 3;
+  opacity: 0;
+}
+.hero.portal-state-orange .hero-blue {
+  background-image: linear-gradient(115deg, #fff6df, #ffbe78 64%, #ed722b);
+}
+.hero.portal-state-orange .hero-actions .button {
+  background: #ffc18d;
+  border-color: #ffd4b1;
+}
+.catalog-hero .catalog-hero-art {
+  pointer-events: auto;
+  background: radial-gradient(
+    ellipse at 64% 23%,
+    #47657a,
+    #192a38 53%,
+    #0d1922
+  );
+  border-color: #577a91;
+}
+.catalog-hero-art .stage-showroom {
+  z-index: 1;
+}
+.catalog-hero-art .art-model {
+  z-index: 2;
+  background: #111f29b3;
+  padding: 2px 7px;
+}
+.catalog-hero-art:has(.lab-stage[data-ready="true"]) > :is(img, .hero-ring) {
+  visibility: hidden;
+}
+.test-stage .stage-chamber {
+  background: linear-gradient(#1c303e, #4c6472);
+  z-index: 1;
+}
+.test-stage:has(.stage-chamber[data-ready="true"])
+  > :not(.stage-chamber, .stage-note, .portal-label) {
+  visibility: hidden;
+}
+.test-stage:has(.stage-chamber[data-ready="true"]) .portal-label {
+  z-index: 2;
+  bottom: 42px;
+  color: #bcefff;
+  pointer-events: none;
+}
+.test-stage:has(.stage-chamber[data-ready="true"]) .surface-controls {
+  visibility: visible;
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  z-index: 3;
+  background: #12232cde;
+  padding: 4px 7px;
+  color: #daeaf3;
+  font: 0.75rem var(--font-mono);
+  pointer-events: none;
+}
+.test-stage .stage-note {
+  z-index: 3;
+  pointer-events: none;
+}
+.demo-ready .test-stage:has(.stage-chamber[data-ready="true"]) {
+  cursor: crosshair;
+}

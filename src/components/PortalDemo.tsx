@@ -1,10 +1,20 @@
 import { useState, useEffect, useRef } from "react"
+import LabStage, { type TestSubject } from "./LabStage"
+import { playSound } from "../utils/sound"
 import { Arrow, Icon, SectionLabel } from "./ui"
-import companionCube from "../assets/companion-cube.png"
+import companionCube from "../assets/companion-cube.webp"
+const subjects = [
+  { id: "cube", label: "Cubo de Compañía" },
+  { id: "gel", label: "Esfera de Gel Azul" },
+  { id: "turret", label: "Torreta Centinela" },
+] as const satisfies readonly { id: TestSubject; label: string }[]
+
 export default function PortalDemo() {
   const [phase, setPhase] = useState<"idle" | "ready" | "moving" | "arrived">(
     "idle",
   )
+  const [interactive, setInteractive] = useState(false)
+  const [subject, setSubject] = useState<TestSubject>("cube")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(
     () => () => {
@@ -17,6 +27,7 @@ export default function PortalDemo() {
     setPhase("idle")
   }
   function advance() {
+    playSound(phase === "ready" ? "teleport" : "portal")
     if (phase === "idle") setPhase("ready")
     else if (phase === "ready") {
       setPhase("moving")
@@ -54,6 +65,26 @@ export default function PortalDemo() {
             <span>
               <i className="status-dot" /> CÁMARA DE PRUEBAS / INTERACTIVA
             </span>
+            <div
+              className="demo-subjects"
+              role="group"
+              aria-label="Sujeto de prueba"
+            >
+              {subjects.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="demo-subject"
+                  aria-pressed={subject === item.id}
+                  onClick={() => {
+                    setSubject(item.id)
+                    playSound("press")
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <span className="demo-state">
               {phase === "idle"
                 ? "EN ESPERA"
@@ -64,7 +95,9 @@ export default function PortalDemo() {
           </div>
           <div
             className="test-stage"
-            role="img"
+            role={interactive && phase==="ready" ? "group" : "img"}
+            tabIndex={interactive && phase==="ready" ? 0 : undefined}
+            aria-describedby={interactive && phase==="ready" ? "surface-controls" : undefined}
             aria-label={`Demostración esquemática de un cubo que cruza dos portales. ${messages[phase]}`}
           >
             <div className="chamber-wall" />
@@ -109,6 +142,13 @@ export default function PortalDemo() {
               alt=""
               loading="lazy"
             />
+            <LabStage
+              kind="chamber"
+              phase={phase}
+              subject={subject}
+              onAvailability={setInteractive}
+            />
+            {interactive && phase==="ready" && <span id="surface-controls" className="surface-controls">Toca un panel o usa las flechas para colocar los portales.</span>}
             <span className="stage-note">
               DEMOSTRACIÓN INTERACTIVA · CONEXIÓN BIDIRECCIONAL
             </span>
