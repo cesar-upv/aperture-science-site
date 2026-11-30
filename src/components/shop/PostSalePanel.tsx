@@ -21,6 +21,11 @@ export default function PostSalePanel({
   onReceipt: (order: Order) => void
 }) {
   const { support, closeSupport, openSupport, state, setCartOpen } = useShop()
+  const isWide =
+    support?.panel === "tracking" ||
+    support?.panel === "orders" ||
+    support?.panel === "map" ||
+    support?.panel === "policies"
 
   return (
     <ShopDialog
@@ -28,6 +33,7 @@ export default function PostSalePanel({
       onClose={closeSupport}
       title={support ? titles[support.panel] : "Servicio al cliente"}
       titleId="post-sale-title"
+      wide={isWide}
     >
       {support && (
         <div className="shop-content">

@@ -6,11 +6,13 @@ import SoundControl from "./components/SoundControl"
 import ProductCard from "./components/ProductCard"
 import ProductDialog from "./components/ProductDialog"
 import CatalogOffers from "./components/CatalogOffers"
+import FloatingChat from "./components/FloatingChat"
 import { ShopProvider } from "./store/ShopProvider"
 import ShopUI from "./components/shop/ShopUI"
 import { CartButton } from "./components/shop/ShopButtons"
 import StoreTrust from "./components/shop/StoreTrust"
 import { matchesCatalogSearch } from "./data/catalog-search"
+import chamberImg from "./assets/test-chamber.webp"
 import {
   catalog,
   catalogGroups,
@@ -45,6 +47,7 @@ function CatalogPage() {
     : catalog
 
   const filters = [{ id: "todos" as Filter, label: "Todos" }, ...catalogGroups]
+  const rem3 = (3 - (visible.length % 3)) % 3
 
   return (
     <>
@@ -193,26 +196,61 @@ function CatalogPage() {
                   onOpen={() => setSelected(item.id)}
                 />
               ))}
-            </div>
 
-            <aside
-              className="catalog-custom-band"
-              aria-labelledby="custom-title"
-            >
-              <div>
-                <h3 id="custom-title">¿Necesitas una solución a la medida?</h3>
-                <p>
-                  Paquetes para laboratorios y empresas, con instalación y
-                  capacitación.
-                </p>
-              </div>
-              <a
-                className="button button-orange"
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Proyecto a la medida")}`}
-              >
-                Solicitar propuesta <Arrow diagonal />
-              </a>
-            </aside>
+              {visible.length > 0 && (
+                <aside
+                  className="catalog-solutions-tile"
+                  data-span={rem3 === 0 ? 3 : rem3}
+                  aria-labelledby="custom-title"
+                >
+                  <div className="catalog-solutions-media">
+                    <img
+                      src={chamberImg}
+                      alt="Instalaciones y cámaras de prueba de Aperture Science"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="catalog-solutions-body">
+                    <span className="catalog-solutions-eyebrow">
+                      Proyectos especiales y volumen corporativo
+                    </span>
+                    <h3 id="custom-title">
+                      ¿Necesitas una solución a la medida?
+                    </h3>
+                    <p>
+                      Diseñamos paquetes para laboratorios, centros de
+                      investigación y empresas con instalación en sitio,
+                      capacitación técnica y precios preferenciales desde cinco
+                      unidades.
+                    </p>
+                    <ul className="catalog-solutions-list">
+                      <li>Instalación y calibración en sitio por especialistas</li>
+                      <li>Capacitación certificada para equipos operativos</li>
+                      <li>Cotización corporativa desde cinco unidades</li>
+                    </ul>
+                    <div className="catalog-solutions-actions">
+                      <a
+                        className="button button-orange"
+                        href={`mailto:${contactEmail}?subject=${encodeURIComponent("Proyecto a la medida")}`}
+                      >
+                        Solicitar propuesta <Arrow diagonal />
+                      </a>
+                      <button
+                        type="button"
+                        className="button button-dark-outline"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("aperture:open-chat"),
+                          )
+                        }
+                      >
+                        Hablar con un asesor <LineIcon name="chat" size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </aside>
+              )}
+            </div>
 
             <p className="catalog-note">
               Precios en pesos mexicanos (MXN), IVA incluido. Promociones
@@ -234,12 +272,15 @@ function CatalogPage() {
               </p>
             </div>
             <div className="catalog-contact-actions">
-              <a
+              <button
+                type="button"
                 className="button button-blue"
-                href="./index.html#chat-atencion"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent("aperture:open-chat"))
+                }
               >
                 Abrir chat de atención <LineIcon name="chat" size={18} />
-              </a>
+              </button>
               <a className="text-action" href="./index.html#quejas">
                 Quejas y sugerencias <Arrow diagonal />
               </a>
@@ -275,6 +316,7 @@ function CatalogPage() {
         onSelect={setSelected}
         onClose={() => setSelected(null)}
       />
+      <FloatingChat />
     </>
   )
 }

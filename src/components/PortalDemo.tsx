@@ -2,15 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import { playSound } from "../utils/sound"
 import { Arrow } from "./ui"
 import companionCube from "../assets/companion-cube.webp"
-import sentryTurret from "../assets/catalog/sentry-turret.webp"
-
-type DemoSubject = "cube" | "gel" | "turret"
-
-const subjects: readonly { id: DemoSubject; label: string; noun: string }[] = [
-  { id: "cube", label: "Cubo de Compañía", noun: "El cubo" },
-  { id: "gel", label: "Esfera de Gel Azul", noun: "La esfera de gel" },
-  { id: "turret", label: "Torreta Centinela", noun: "La torreta" },
-]
 
 const steps = [
   ["1", "Elige la superficie.", "Identifica una superficie compatible en la cámara."],
@@ -18,19 +9,8 @@ const steps = [
   ["3", "Cambia de perspectiva.", "Atraviesa cualquiera de los dos."],
 ] as const
 
-function SubjectVisual({ subject }: { subject: DemoSubject }) {
-  if (subject === "gel") {
-    return <span className="demo-gel-sphere" aria-hidden="true" />
-  }
-  if (subject === "turret") {
-    return <img src={sentryTurret} alt="" loading="lazy" />
-  }
-  return <img src={companionCube} alt="" loading="lazy" />
-}
-
 export default function PortalDemo() {
   const [phase, setPhase] = useState<"idle" | "ready" | "moving" | "arrived">("idle")
-  const [subject, setSubject] = useState<DemoSubject>("cube")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(
@@ -39,8 +19,6 @@ export default function PortalDemo() {
     },
     [],
   )
-
-  const currentSubject = subjects.find((item) => item.id === subject)!
 
   function reset() {
     if (timer.current) clearTimeout(timer.current)
@@ -66,9 +44,9 @@ export default function PortalDemo() {
 
   const messages = {
     idle: "Cámara en espera. Activa los portales cuando quieras iniciar la prueba.",
-    ready: `Conexión establecida. ${currentSubject.noun} está listo para atravesar.`,
+    ready: "Conexión establecida. El cubo está listo para atravesar.",
     moving: "Transferencia en curso…",
-    arrived: `Prueba completada. ${currentSubject.noun} ha llegado al otro lado.`,
+    arrived: "Prueba completada. El cubo ha llegado al otro lado.",
   }
 
   const stateLabel =
@@ -87,37 +65,21 @@ export default function PortalDemo() {
       <div className="wrap">
         <div className="section-header">
           <h2 id="technology-title">Entenderlo es bueno. Atravesarlo, mejor.</h2>
-          <p>Activa los portales voluntariamente y envía el sujeto al otro lado.</p>
+          <p>Activa los portales voluntariamente y envía el Cubo de Compañía al otro lado.</p>
         </div>
 
         <div className={`demo-shell demo-${phase}`}>
           <div className="demo-bar">
-            <div
-              className="segmented segmented-dark"
-              role="group"
-              aria-label="Sujeto de prueba"
-            >
-              {subjects.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={subject === item.id}
-                  onClick={() => {
-                    setSubject(item.id)
-                    playSound("press")
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <span className="demo-bar-title">
+              Cámara de pruebas · Cubo de Compañía
+            </span>
             <span className="demo-state-label">{stateLabel}</span>
           </div>
 
           <div
             className="demo-stage"
             role="img"
-            aria-label={`Demostración esquemática de portales conectados. ${messages[phase]}`}
+            aria-label={`Demostración esquemática del Cubo de Compañía cruzando dos portales conectados. ${messages[phase]}`}
           >
             <div className="demo-chamber-grid" aria-hidden="true" />
             <div className="demo-chamber-floor" aria-hidden="true" />
@@ -133,10 +95,10 @@ export default function PortalDemo() {
             </span>
 
             <div className="demo-subject-token demo-token-start" aria-hidden="true">
-              <SubjectVisual subject={subject} />
+              <img src={companionCube} alt="" loading="lazy" />
             </div>
             <div className="demo-subject-token demo-token-end" aria-hidden="true">
-              <SubjectVisual subject={subject} />
+              <img src={companionCube} alt="" loading="lazy" />
             </div>
           </div>
 

@@ -9,11 +9,12 @@ import Facilities from "./components/Facilities"
 import FAQ from "./components/FAQ"
 import CustomerCare from "./components/CustomerCare"
 import Footer from "./components/Footer"
+import FloatingChat from "./components/FloatingChat"
 
 export default function App() {
   useEffect(() => {
     const target = decodeURIComponent(window.location.hash.slice(1))
-    if (target) {
+    if (target && target !== "chat-atencion") {
       requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView())
     }
   }, [])
@@ -32,6 +33,7 @@ export default function App() {
         <CustomerCare />
       </main>
       <Footer />
+      <FloatingChat />
     </div>
   )
 }

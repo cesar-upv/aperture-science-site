@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import atlasAvatar from "../assets/atlas-avatar.webp"
 import LineIcon from "./LineIcon"
 import { chatGreeting, chatTopics, type CareLink } from "../data/customer-care"
 import { careActionReply, careQuickActions } from "../data/care-actions"
@@ -15,7 +16,7 @@ type Message = {
 
 const greeting: Message = { id: 0, from: "asistente", text: chatGreeting }
 
-export default function CareChat() {
+export default function CareChat({ onClose }: { onClose?: () => void }) {
   const { openSupport } = useShop()
   const [quickOpen, setQuickOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([greeting])
@@ -63,7 +64,10 @@ export default function CareChat() {
     if (!action || !reply) return
     setQuickOpen(false)
     exchange(action.label, { text: reply.text, products: reply.products })
-    if (reply.panel) openSupport(reply.panel)
+    if (reply.panel) {
+      onClose?.()
+      openSupport(reply.panel)
+    }
   }
 
   return (
@@ -74,26 +78,38 @@ export default function CareChat() {
     >
       <header className="care-chat-head">
         <div className="care-chat-head-main">
-          <LineIcon name="chat" size={20} />
+          <img src={atlasAvatar} alt="" className="care-chat-avatar-img" />
           <div>
-            <h3 id="chat-title">Chat de atención</h3>
-            <p>Asistente con respuestas programadas</p>
+            <h3 id="chat-title">Soporte Aperture</h3>
+            <p>Asistente ATLAS · Respuesta inmediata</p>
           </div>
         </div>
-        {messages.length > 1 && (
-          <button
-            type="button"
-            className="care-chat-reset"
-            onClick={() => {
-              clearTimeout(timer.current)
-              timer.current = undefined
-              setPending(null)
-              setMessages([greeting])
-            }}
-          >
-            Reiniciar
-          </button>
-        )}
+        <div className="care-chat-head-actions">
+          {messages.length > 1 && (
+            <button
+              type="button"
+              className="care-chat-reset"
+              onClick={() => {
+                clearTimeout(timer.current)
+                timer.current = undefined
+                setPending(null)
+                setMessages([greeting])
+              }}
+            >
+              Reiniciar
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              className="care-chat-close"
+              aria-label="Cerrar chat"
+              onClick={onClose}
+            >
+              <LineIcon name="close" size={16} />
+            </button>
+          )}
+        </div>
       </header>
 
       <div
@@ -111,13 +127,20 @@ export default function CareChat() {
             </span>
             <p>{message.text}</p>
             {message.link && (
-              <a href={message.link.href}>{message.link.label} →</a>
+              <a href={message.link.href} onClick={() => onClose?.()}>
+                {message.link.label} →
+              </a>
             )}
             {message.products && (
               <ul className="care-chat-recommendations">
                 {message.products.map((product) => (
                   <li key={product.id}>
-                    <a href={`./catalogo.html#${product.id}`}>{product.name}</a>
+                    <a
+                      href={`./catalogo.html#${product.id}`}
+                      onClick={() => onClose?.()}
+                    >
+                      {product.name}
+                    </a>
                     <span>
                       {formatPrice(product.price)}
                       {product.priceUnit ? ` · ${product.priceUnit}` : ""}

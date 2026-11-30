@@ -1,5 +1,7 @@
+import { useState } from "react"
 import { orgStructure, webContent } from "../data/strategy"
-import { CooperativeVisual } from "./ScienceVisuals"
+import AnimatedMetric from "./AnimatedMetric"
+import { CooperativeVisual, DeptGlyph, CultureGlyph } from "./ScienceVisuals"
 import chamber from "../assets/test-chamber.webp"
 import chamberSmall from "../assets/test-chamber-small.webp"
 import cesarPortrait from "../assets/cesar-aperture.webp"
@@ -18,6 +20,11 @@ const teamPortraits: Record<string, string> = {
 
 export default function OrgSection() {
   const { ceo, departments } = orgStructure
+  const [activeDept, setActiveDept] = useState(0)
+  const [activeCulture, setActiveCulture] = useState(0)
+
+  const currentDept = departments[activeDept]
+  const currentCulture = webContent.culture[activeCulture]
 
   return (
     <>
@@ -46,9 +53,13 @@ export default function OrgSection() {
                 </li>
                 <li style={{ width: "100%" }}>
                   <ul className="org-branches">
-                    {departments.map((dept) => (
+                    {departments.map((dept, index) => (
                       <li className="org-branch-item" key={dept.id}>
-                        <a className="org-dept-node" href={`#department-${dept.id}`}>
+                        <a
+                          className="org-dept-node"
+                          href="#areas"
+                          onClick={() => setActiveDept(index)}
+                        >
                           <span>{dept.title.replace("Dpto. de ", "")}</span>
                           <span aria-hidden="true">↓</span>
                         </a>
@@ -71,35 +82,106 @@ export default function OrgSection() {
           </section>
 
           <section className="org-block" id="areas" aria-labelledby="areas-title">
-            <h3 id="areas-title" className="org-block-title">
-              Nuestras áreas
-            </h3>
-            <div className="areas-grid">
-              {departments.map((dept) => (
-                <article
-                  className="area-panel"
-                  key={dept.id}
-                  id={`department-${dept.id}`}
+            <div className="org-block-head">
+              <div>
+                <h3 id="areas-title" className="org-block-title">
+                  Nuestras áreas
+                </h3>
+                <p className="org-block-lead">
+                  Explora cada departamento y las unidades especializadas que lo integran.
+                </p>
+              </div>
+              <div className="carousel-arrows" aria-label="Navegar áreas">
+                <button
+                  type="button"
+                  className="carousel-btn"
+                  aria-label="Área anterior"
+                  onClick={() =>
+                    setActiveDept((i) => (i - 1 + departments.length) % departments.length)
+                  }
                 >
-                  <h4>{dept.title.replace("Dpto. de ", "")}</h4>
-                  <p>{dept.description}</p>
-                  {dept.subareas.length > 0 && (
-                    <div className="area-subareas">
-                      <span className="area-subareas-label">
-                        Unidades especializadas
+                  ←
+                </button>
+                <span className="carousel-counter tabular">
+                  {activeDept + 1} / {departments.length}
+                </span>
+                <button
+                  type="button"
+                  className="carousel-btn"
+                  aria-label="Siguiente área"
+                  onClick={() => setActiveDept((i) => (i + 1) % departments.length)}
+                >
+                  →
+                </button>
+              </div>
+            </div>
+
+            <div className="interactive-deck">
+              <div className="deck-rail" role="tablist" aria-label="Departamentos de Aperture Science">
+                {departments.map((dept, index) => (
+                  <button
+                    key={dept.id}
+                    type="button"
+                    role="tab"
+                    id={`department-${dept.id}`}
+                    aria-selected={activeDept === index}
+                    className="deck-tab"
+                    onClick={() => setActiveDept(index)}
+                  >
+                    <span className="deck-tab-icon" aria-hidden="true">
+                      <DeptGlyph index={index} />
+                    </span>
+                    <span className="deck-tab-copy">
+                      <strong>{dept.title.replace("Dpto. de ", "")}</strong>
+                      <span>
+                        {dept.subareas.length > 0
+                          ? `${dept.subareas.length} ${dept.subareas.length === 1 ? "unidad especializada" : "unidades especializadas"}`
+                          : "Gestión directa"}
                       </span>
-                      <dl>
-                        {dept.subareas.map((sub) => (
-                          <div key={sub.id}>
-                            <dt>{sub.title}</dt>
-                            <dd>{sub.description}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
-                  )}
-                </article>
-              ))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <article
+                className="deck-panel"
+                role="tabpanel"
+                aria-labelledby={`department-${currentDept.id}`}
+                key={currentDept.id}
+              >
+                <div className="deck-panel-head">
+                  <span className="deck-panel-glyph" aria-hidden="true">
+                    <DeptGlyph index={activeDept} large />
+                  </span>
+                  <div>
+                    <h4>{currentDept.title.replace("Dpto. de ", "")}</h4>
+                    <p>{currentDept.description}</p>
+                  </div>
+                </div>
+
+                {currentDept.subareas.length > 0 ? (
+                  <div className="area-subareas">
+                    <span className="area-subareas-label">
+                      Unidades especializadas
+                    </span>
+                    <dl className="deck-subareas-grid">
+                      {currentDept.subareas.map((sub) => (
+                        <div className="deck-subarea-item" key={sub.id}>
+                          <dt>{sub.title}</dt>
+                          <dd>{sub.description}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : (
+                  <div className="area-subareas">
+                    <span className="area-subareas-label">Operación</span>
+                    <p className="deck-direct-note">
+                      Opera de forma directa con la Dirección General y coordina el ingreso informado de cada participante.
+                    </p>
+                  </div>
+                )}
+              </article>
             </div>
           </section>
 
@@ -127,11 +209,11 @@ export default function OrgSection() {
                         />
                       )}
                     </div>
-                    <div>
+                    <div className="team-identity">
                       <h4 className="team-name">{role.name}</h4>
                       <span className="team-role">{role.title}</span>
                     </div>
-                    <p>{role.function}</p>
+                    <p className="team-function">{role.function}</p>
                     <dl className="team-resp">
                       <dt>Responsabilidades</dt>
                       <dd>{role.responsibility}</dd>
@@ -158,20 +240,77 @@ export default function OrgSection() {
             <CooperativeVisual />
           </div>
 
-          <div className="culture-list">
-            {webContent.culture.map((item, i) => (
-              <section
-                className="culture-item"
-                id={`cultura-${i + 1}`}
-                key={item.title}
-              >
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <span className="culture-pillars-inline">
-                  {item.tags.join(" · ")}
+          <div className="interactive-deck interactive-deck-dark">
+            <div className="deck-rail" role="tablist" aria-label="Principios de nuestra forma de trabajar">
+              {webContent.culture.map((item, i) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  role="tab"
+                  id={`cultura-${i + 1}`}
+                  aria-selected={activeCulture === i}
+                  className="deck-tab deck-tab-dark"
+                  onClick={() => setActiveCulture(i)}
+                >
+                  <span className="deck-tab-icon" aria-hidden="true">
+                    <CultureGlyph index={i} />
+                  </span>
+                  <span className="deck-tab-copy">
+                    <strong>{item.title}</strong>
+                    <span>{item.tags.join(" · ")}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <article
+              className="deck-panel deck-panel-dark"
+              role="tabpanel"
+              aria-labelledby={`cultura-${activeCulture + 1}`}
+              key={currentCulture.title}
+            >
+              <div className="deck-panel-top-row">
+                <span className="deck-panel-glyph deck-panel-glyph-dark" aria-hidden="true">
+                  <CultureGlyph index={activeCulture} large />
                 </span>
-              </section>
-            ))}
+                <div className="carousel-arrows" aria-label="Navegar forma de trabajar">
+                  <button
+                    type="button"
+                    className="carousel-btn carousel-btn-dark"
+                    aria-label="Principio anterior"
+                    onClick={() =>
+                      setActiveCulture(
+                        (i) => (i - 1 + webContent.culture.length) % webContent.culture.length,
+                      )
+                    }
+                  >
+                    ←
+                  </button>
+                  <span className="carousel-counter tabular">
+                    {activeCulture + 1} / {webContent.culture.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="carousel-btn carousel-btn-dark"
+                    aria-label="Siguiente principio"
+                    onClick={() =>
+                      setActiveCulture((i) => (i + 1) % webContent.culture.length)
+                    }
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+
+              <h3>{currentCulture.title}</h3>
+              <p className="culture-panel-text">{currentCulture.text}</p>
+
+              <ul className="culture-key-points">
+                {currentCulture.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            </article>
           </div>
         </div>
       </section>
@@ -219,7 +358,7 @@ export default function OrgSection() {
               {webContent.standards.map((item) => (
                 <article key={item.title}>
                   <h4>{item.title}</h4>
-                  <strong className="commit-metric">{item.metric}</strong>
+                  <AnimatedMetric value={item.metric} className="commit-metric" />
                   <p>{item.unit}</p>
                 </article>
               ))}

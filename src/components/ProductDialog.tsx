@@ -6,8 +6,6 @@ import { DeliveryModes, PriceTag, policyIcons } from "./ProductCard"
 import { catalogImage } from "../data/catalog-images"
 import BundleArt from "./BundleArt"
 import { AddToCartButton } from "./shop/ShopButtons"
-import InspectionView from "./InspectionView"
-import { inspectionPoints } from "../data/inspection"
 import ShopToast from "./shop/ShopToast"
 import { inquiryHref, policyLabels, type CatalogItem } from "../data/catalog"
 
@@ -27,7 +25,6 @@ export default function ProductDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLElement | null>(null)
   const [fullView, setFullView] = useState(false)
-  const [inspect, setInspect] = useState(false)
   const [quantity, setQuantity] = useState(1)
 
   const index = items.findIndex((item) => item.id === selectedId)
@@ -58,7 +55,6 @@ export default function ProductDialog({
   }, [open])
 
   useEffect(() => {
-    setInspect(false)
     setQuantity(1)
     dialog.current?.querySelector(".product-dialog-info")?.scrollTo({ top: 0 })
   }, [selectedId])
@@ -104,16 +100,16 @@ export default function ProductDialog({
           <figure
             className={`product-dialog-media${item.imageFit === "contain" ? " is-contained" : ""}`}
           >
-            {inspect ? (
-              <InspectionView key={item.id} item={item} />
-            ) : item.id === "paquete-desplazamiento-seguro" ? (
-              <BundleArt
-                boots={catalogImage(item)}
-                alt={item.imageDescription}
-              />
-            ) : (
-              <img src={catalogImage(item)} alt={item.imageDescription} />
-            )}
+            <div className="product-dialog-frame">
+              {item.id === "paquete-desplazamiento-seguro" ? (
+                <BundleArt
+                  boots={catalogImage(item)}
+                  alt={item.imageDescription}
+                />
+              ) : (
+                <img src={catalogImage(item)} alt={item.imageDescription} />
+              )}
+            </div>
 
             <button
               type="button"
@@ -125,28 +121,15 @@ export default function ProductDialog({
               {fullView ? "Ver ficha" : "Pantalla completa"}
             </button>
 
-            {!inspect && (
-              <figcaption>
-                {index + 1} / {items.length} · Imagen ilustrativa
-              </figcaption>
-            )}
+            <figcaption>
+              {index + 1} / {items.length} · Imagen ilustrativa
+            </figcaption>
           </figure>
 
           <div className="product-dialog-info">
             <span className="catalog-category">{item.category}</span>
             <h2 id="product-dialog-title">{item.name}</h2>
             <p className="product-dialog-description">{item.description}</p>
-
-            {inspectionPoints[item.id] && (
-              <button
-                className="inspection-toggle"
-                type="button"
-                aria-pressed={inspect}
-                onClick={() => setInspect(!inspect)}
-              >
-                {inspect ? "Ocultar inspección técnica" : "Inspección técnica"}
-              </button>
-            )}
 
             <PriceTag item={item} />
 

@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { playSound } from "../utils/sound"
+import { useEffect, useState } from "react"
 import { Arrow } from "./ui"
 import portalGun from "../assets/portal-gun-polished.webp"
 import chamber from "../assets/test-chamber.webp"
@@ -7,10 +6,14 @@ import chamber from "../assets/test-chamber.webp"
 export default function Hero() {
   const [portal, setPortal] = useState<"blue" | "orange">("blue")
 
-  function selectSpectrum(color: "blue" | "orange") {
-    setPortal(color)
-    playSound("portal")
-  }
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (reduced.matches) return
+    const timer = window.setInterval(() => {
+      setPortal((current) => (current === "blue" ? "orange" : "blue"))
+    }, 4800)
+    return () => clearInterval(timer)
+  }, [])
 
   return (
     <section
@@ -19,6 +22,7 @@ export default function Hero() {
       aria-labelledby="hero-title"
     >
       <div className="hero-grid" aria-hidden="true" />
+      <div className="hero-ambient" aria-hidden="true" />
       <div className="wrap hero-inner">
         <div className="hero-stage">
           <h1 id="hero-title" className="hero-title">
@@ -27,8 +31,10 @@ export default function Hero() {
           </h1>
 
           <div className="hero-visual">
+            <div className="hero-portal-orbit" aria-hidden="true" />
             <div className="hero-portal-aperture" aria-hidden="true">
               <img src={chamber} alt="" />
+              <span className="hero-portal-sheen" />
             </div>
 
             <div className="hero-gun-wrap">
@@ -45,44 +51,14 @@ export default function Hero() {
         </div>
 
         <div className="hero-horizon">
-          <div className="hero-lead-group">
-            <p className="hero-lead">
-              El espacio deja de ser una barrera. Conecta dos puntos y descubre
-              el otro lado con la Portal Gun de Aperture Science.
-            </p>
+          <p className="hero-lead">
+            El espacio deja de ser una barrera. Conecta dos puntos y descubre el
+            otro lado con la Portal Gun de Aperture Science.
+          </p>
+          <div className="hero-horizon-actions">
             <a className="button button-blue" href="#portal-gun">
               Explorar Portal Gun <Arrow diagonal />
             </a>
-          </div>
-
-          <div className="hero-spectrum">
-            <span className="hero-spectrum-label" aria-live="polite">
-              Espectro {portal === "blue" ? "azul" : "naranja"}
-            </span>
-            <div
-              className="segmented"
-              role="group"
-              aria-label="Iluminación del portal principal"
-            >
-              <button
-                type="button"
-                aria-label="Portal azul"
-                aria-pressed={portal === "blue"}
-                onClick={() => selectSpectrum("blue")}
-              >
-                <i className="swatch swatch-blue" aria-hidden="true" />
-                Azul
-              </button>
-              <button
-                type="button"
-                aria-label="Portal naranja"
-                aria-pressed={portal === "orange"}
-                onClick={() => selectSpectrum("orange")}
-              >
-                <i className="swatch swatch-orange" aria-hidden="true" />
-                Naranja
-              </button>
-            </div>
           </div>
         </div>
       </div>

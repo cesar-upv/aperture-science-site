@@ -4,7 +4,7 @@
 
 /* Dialog & Drawer */
 .shop-dialog {
-  width: min(700px, calc(100vw - 32px));
+  width: min(720px, calc(100vw - 32px));
   max-height: calc(100dvh - 36px);
   margin: auto;
   padding: 0;
@@ -14,6 +14,10 @@
   color: var(--ink);
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(13, 20, 28, 0.24);
+}
+
+.shop-dialog.shop-dialog-wide {
+  width: min(1060px, calc(100vw - 36px));
 }
 
 .shop-dialog::backdrop {
@@ -632,6 +636,24 @@
   font-weight: 500;
 }
 
+.post-tracker-toolbar {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: end;
+}
+
+.post-demos-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+.post-demos-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .post-lookup {
   display: grid;
   gap: 8px;
@@ -659,12 +681,12 @@
 
 .post-demos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
 .post-chip {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--bg);
@@ -698,13 +720,38 @@
 
 .post-tracking-result,
 .post-ticket-result {
-  padding: 20px;
+  padding: 22px;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   display: grid;
-  gap: 14px;
+  gap: 16px;
   font-size: var(--text-sm);
+}
+
+.post-tracking-grid {
+  grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.post-tracking-main,
+.post-tracking-side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.post-tracking-side {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+
+.post-tracking-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .post-delay {
@@ -978,16 +1025,57 @@
   font-size: var(--text-sm);
 }
 
+.store-policies-wide {
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.policies-rail {
+  display: grid;
+  gap: 8px;
+}
+
+.policy-tab {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+.policy-tab:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.policy-tab[aria-selected='true'] {
+  background: var(--surface);
+  border-color: var(--blue);
+  color: var(--blue);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+
 .store-policies article {
-  padding: 18px;
+  padding: 24px 26px;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .store-policies article p {
+  font-size: var(--text-body);
+  line-height: 1.65;
   color: var(--ink-muted);
 }
 
@@ -1061,11 +1149,21 @@
   font-weight: 600;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 820px) {
   .shop-fields,
+  .post-tracker-toolbar,
+  .post-tracking-grid,
+  .post-demos,
+  .store-policies-wide,
   .post-tracking-meta,
   .store-trust-signals,
   .flight-stations {
     grid-template-columns: 1fr;
+  }
+  .post-tracking-side {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }

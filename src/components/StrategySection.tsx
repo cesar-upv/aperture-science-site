@@ -1,4 +1,5 @@
 import { philosophy, swot, webContent } from "../data/strategy"
+import AnimatedMetric from "./AnimatedMetric"
 import chamber from "../assets/test-chamber.webp"
 import architecture from "../assets/architecture.webp"
 import architectureSmall from "../assets/architecture-small.webp"
@@ -13,6 +14,10 @@ const chapters = [
 ] as const
 
 const strategyImages = [chamber, repulsion, architecture]
+
+function compactDeadline(deadline: string) {
+  return deadline.includes("9 meses") ? "9 meses" : deadline
+}
 
 export default function StrategySection() {
   return (
@@ -131,7 +136,7 @@ export default function StrategySection() {
           <div className="goals-list">
             {webContent.goals.map((goal) => (
               <article className="goal-band" key={goal.title}>
-                <strong className="goal-metric">{goal.metric}</strong>
+                <AnimatedMetric value={goal.metric} className="goal-metric" />
                 <div className="goal-main">
                   <h4>{goal.title}</h4>
                   <p>{goal.unit}</p>
@@ -184,11 +189,16 @@ export default function StrategySection() {
               <article className="action-col" key={goal.title}>
                 <div className="action-col-head">
                   <h4>{goal.strategy}</h4>
-                  <span>{goal.deadline}</span>
+                  <span>{compactDeadline(goal.deadline)}</span>
                 </div>
                 <ol className="action-steps">
-                  {goal.actions.map((action) => (
-                    <li key={action}>{action}</li>
+                  {goal.actions.map((action, index) => (
+                    <li key={action}>
+                      <span className="action-step-bullet" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span>{action}</span>
+                    </li>
                   ))}
                 </ol>
                 <dl className="action-meta">
