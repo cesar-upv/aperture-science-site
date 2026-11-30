@@ -130,7 +130,7 @@ export default function CartDrawer({
                                 { height: row.offsetHeight + "px", opacity: 1, transform: "none" },
                                 { height: "0px", opacity: 0, paddingBlock: "0px", transform: "translateX(12px)" },
                               ],
-                              { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+                              { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" },
                             )
                             fx.onfinish = () => {
                               delete row.dataset.removing

@@ -147,35 +147,36 @@ export default function OrgSection() {
                 className="deck-panel deck-panel-fixed"
                 role="tabpanel"
                 aria-labelledby={`department-${currentDept.id}`}
-                key={currentDept.id}
               >
-                <div className="deck-panel-intro">
-                  <h4>{currentDept.title.replace("Dpto. de ", "")}</h4>
-                  <p>{currentDept.description}</p>
-                </div>
+                <div className="deck-panel-body" key={currentDept.id}>
+                  <div className="deck-panel-intro">
+                    <h4>{currentDept.title.replace("Dpto. de ", "")}</h4>
+                    <p>{currentDept.description}</p>
+                  </div>
 
-                {currentDept.subareas.length > 0 ? (
-                  <div className="area-subareas">
-                    <span className="area-subareas-label">
-                      Unidades especializadas
-                    </span>
-                    <dl className="deck-subareas-grid">
-                      {currentDept.subareas.map((sub) => (
-                        <div className="deck-subarea-item" key={sub.id}>
-                          <dt>{sub.title}</dt>
-                          <dd>{sub.description}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                ) : (
-                  <div className="area-subareas">
-                    <span className="area-subareas-label">Operación</span>
-                    <p className="deck-direct-note">
-                      Opera de forma directa con la Dirección General y coordina el ingreso informado de cada participante.
-                    </p>
-                  </div>
-                )}
+                  {currentDept.subareas.length > 0 ? (
+                    <div className="area-subareas">
+                      <span className="area-subareas-label">
+                        Unidades especializadas
+                      </span>
+                      <dl className="deck-subareas-grid">
+                        {currentDept.subareas.map((sub) => (
+                          <div className="deck-subarea-item" key={sub.id}>
+                            <dt>{sub.title}</dt>
+                            <dd>{sub.description}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : (
+                    <div className="area-subareas">
+                      <span className="area-subareas-label">Operación</span>
+                      <p className="deck-direct-note">
+                        Opera de forma directa con la Dirección General y coordina el ingreso informado de cada participante.
+                      </p>
+                    </div>
+                  )}
+                </div>
               </article>
             </div>
           </section>
@@ -263,7 +264,6 @@ export default function OrgSection() {
               className="culture-stage"
               role="tabpanel"
               aria-labelledby={`cultura-${activeCulture + 1}`}
-              key={currentCulture.title}
             >
               <div className="culture-stage-main">
                 <div className="culture-stage-top">
@@ -296,13 +296,15 @@ export default function OrgSection() {
                   </div>
                 </div>
 
-                <h3>{currentCulture.title}</h3>
-                <p className="culture-panel-text">{currentCulture.text}</p>
+                <div className="culture-stage-copy" key={currentCulture.title}>
+                  <h3>{currentCulture.title}</h3>
+                  <p className="culture-panel-text">{currentCulture.text}</p>
+                </div>
               </div>
 
               <aside className="culture-stage-pillars" aria-label="Claves del principio">
                 <span className="culture-pillars-caption">Claves operativas</span>
-                <ul>
+                <ul key={currentCulture.title} className="culture-pillars-list">
                   {currentCulture.tags.map((tag) => (
                     <li key={tag}>{tag}</li>
                   ))}

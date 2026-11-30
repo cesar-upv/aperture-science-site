@@ -1,6 +1,15 @@
-// Keep native focus trapping and Escape behavior until the exit finishes.
-export function dismissDialog(dialog: HTMLDialogElement | null, close: () => void) {
-  if (!dialog?.open || !dialog.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+// Keep native focus trapping and Escape behavior until the exit finishes,
+// holding the final frame with fill: "forwards" and closing synchronously
+// before canceling so the dialog never flashes back to opacity: 1.
+export function dismissDialog(
+  dialog: HTMLDialogElement | null,
+  close: () => void,
+) {
+  if (
+    !dialog?.open ||
+    !dialog.animate ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     close()
     return
   }
@@ -11,22 +20,28 @@ export function dismissDialog(dialog: HTMLDialogElement | null, close: () => voi
   const animation = dialog.animate(
     [
       { opacity: 1, transform: "none" },
-      { opacity: isDrawer ? 0.92 : 0, transform: end },
+      { opacity: 0, transform: end },
     ],
     {
-      duration: isDrawer ? 220 : 160,
+      duration: isDrawer ? 220 : 150,
       easing: isDrawer
         ? "cubic-bezier(0.32, 0.72, 0, 1)"
         : "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "forwards",
     },
   )
   animation.finished.then(
     () => {
       delete dialog.dataset.exiting
-      if (dialog.isConnected && dialog.open) close()
+      if (dialog.isConnected && dialog.open) {
+        dialog.close()
+      }
+      animation.cancel()
+      close()
     },
     () => {
       delete dialog.dataset.exiting
+      animation.cancel()
     },
   )
 }

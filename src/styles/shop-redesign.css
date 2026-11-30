@@ -715,19 +715,17 @@
 }
 
 .post-portal-stage {
-  animation: post-stage-in 200ms var(--ease-out);
+  animation: post-stage-in 160ms var(--ease-out);
 }
 
 @keyframes post-stage-in {
   from {
-    opacity: 0;
-    transform: translateY(4px);
-    filter: blur(2px);
+    opacity: 0.78;
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0px);
   }
 }
 

@@ -28,7 +28,7 @@ export default function CareTools() {
           <h3>Da seguimiento a tu pedido o folio de atención.</h3>
           <p>
             Ingresa tu código para consultar el estado en tiempo real o accede
-            directamente a tus compras y puntos de recolección.
+            directamente a tus compras y garantías.
           </p>
         </div>
 
@@ -70,14 +70,6 @@ export default function CareTools() {
         >
           <LineIcon name="truck" size={16} />
           <span>Seguimiento por folio</span>
-        </button>
-        <button
-          type="button"
-          className="post-portal-link"
-          onClick={() => openSupport("map")}
-        >
-          <LineIcon name="pin" size={16} />
-          <span>Punto de recolección</span>
         </button>
         <button
           type="button"

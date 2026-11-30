@@ -3,20 +3,20 @@ import { useShop, type SupportPanel } from "../../store/ShopContext"
 import ShopDialog from "./ShopDialog"
 import OrdersModal from "./OrdersModal"
 import OrderTracker from "./OrderTracker"
-import FacilityMap from "./FacilityMap"
 import StorePolicies from "./StorePolicies"
 
-type PortalTab = "tracking" | "orders" | "map" | "policies"
+type PortalTab = "tracking" | "orders" | "policies"
 
 const portalTabs: { id: PortalTab; label: string }[] = [
   { id: "tracking", label: "Seguimiento" },
   { id: "orders", label: "Mis pedidos" },
-  { id: "map", label: "Recolección y sede" },
   { id: "policies", label: "Políticas" },
 ]
 
 function activeTabFor(panel: SupportPanel): PortalTab {
-  return panel === "tickets" ? "tracking" : panel
+  if (panel === "orders") return "orders"
+  if (panel === "policies" || panel === "map") return "policies"
+  return "tracking"
 }
 
 export default function PostSalePanel({
@@ -88,12 +88,10 @@ export default function PostSalePanel({
               />
             )}
 
-            {activeTab === "map" && <FacilityMap />}
-
             {activeTab === "policies" && (
               <StorePolicies
                 key={support.folio || "policies"}
-                initialPolicy={support.folio}
+                initialPolicy={support.panel === "map" ? "shipping" : support.folio}
               />
             )}
           </div>

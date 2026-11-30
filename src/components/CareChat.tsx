@@ -101,8 +101,6 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
     if (/muelle|recolecc|sucursal|ubicacion|mapa|donde/.test(norm)) {
       const reply = careActionReply("map")!
       exchange(clean, { text: reply.text })
-      onClose?.()
-      openSupport("map")
       return
     }
     if (/glados|cupon|recompensa|pastel|cake/.test(norm)) {
@@ -257,7 +255,9 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
           <div className="chat-menu-group">
             <span className="chat-menu-heading">Acciones de tienda</span>
             <div className="chat-menu-list">
-              {careQuickActions.map((action) => (
+              {careQuickActions
+                .filter((action) => action.id !== "map")
+                .map((action) => (
                 <button
                   type="button"
                   key={action.id}
