@@ -15,6 +15,72 @@ import InstrumentNumber from "../InstrumentNumber"
 import { canAnimate } from "../../utils/gallery-motion"
 import OrderSummary from "./OrderSummary"
 
+function CartQuantityInput({
+  itemName,
+  value,
+  onChange,
+}: {
+  itemName: string
+  value: number
+  onChange: (next: number) => void
+}) {
+  const [draft, setDraft] = useState(String(value))
+
+  useEffect(() => {
+    setDraft(String(value))
+  }, [value])
+
+  const commit = (raw: string) => {
+    const parsed = Number.parseInt(raw, 10)
+    const clamped = Number.isNaN(parsed)
+      ? 1
+      : Math.min(MAX_QUANTITY, Math.max(1, parsed))
+    setDraft(String(clamped))
+    if (clamped !== value) onChange(clamped)
+  }
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={draft}
+      aria-label={`Cantidad de ${itemName}`}
+      enterKeyHint="done"
+      onFocus={(event) => event.currentTarget.select()}
+      onChange={(event) => {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 2)
+        setDraft(digits)
+        if (!digits) return
+        const parsed = Number.parseInt(digits, 10)
+        if (parsed >= 1) {
+          const clamped = Math.min(MAX_QUANTITY, parsed)
+          if (clamped !== value) onChange(clamped)
+          if (parsed > MAX_QUANTITY) setDraft(String(MAX_QUANTITY))
+        }
+      }}
+      onBlur={() => commit(draft)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault()
+          commit(draft)
+          event.currentTarget.blur()
+        } else if (event.key === "Escape") {
+          event.preventDefault()
+          setDraft(String(value))
+          event.currentTarget.blur()
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault()
+          onChange(Math.min(MAX_QUANTITY, value + 1))
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault()
+          onChange(Math.max(1, value - 1))
+        }
+      }}
+    />
+  )
+}
+
 export default function CartDrawer({
   onCheckout,
   onReceipt,
@@ -104,7 +170,11 @@ export default function CartDrawer({
                           >
                             −
                           </button>
-                          <span aria-live="polite">{line.quantity}</span>
+                          <CartQuantityInput
+                            itemName={item.name}
+                            value={line.quantity}
+                            onChange={(next) => quantity(item.id, next)}
+                          />
                           <button
                             type="button"
                             disabled={line.quantity >= MAX_QUANTITY}

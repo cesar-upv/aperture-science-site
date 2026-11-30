@@ -312,11 +312,23 @@
   transform: scale(0.92);
 }
 
-.shop-quantity span {
-  min-width: 30px;
+.shop-quantity input {
+  width: 46px;
+  height: 30px;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   text-align: center;
   font-size: var(--text-sm);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+.shop-quantity input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 
 .shop-line-total {
@@ -1499,12 +1511,103 @@
   transform: scale(0.97);
 }
 
+.flight-head-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.flight-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-on-dark-muted);
+}
+
 .flight-plot {
   width: 100%;
   height: auto;
   border-radius: var(--radius-sm);
-  background: #0a1017;
+  background: #060b14;
   border: 1px solid var(--line-dark);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.flight-plot.is-dragging {
+  cursor: grabbing;
+}
+
+.flight-planet-node {
+  cursor: grab;
+}
+
+.flight-planet-node.is-grabbed {
+  cursor: grabbing;
+}
+
+.flight-planet-float {
+  transition: transform 180ms var(--ease-out);
+  animation: flight-float 5.2s ease-in-out infinite;
+}
+
+.flight-planet-node:hover .flight-planet-float {
+  transform: scale(1.12);
+}
+
+.flight-planet-node.is-grabbed .flight-planet-float {
+  animation: none;
+  transform: scale(1.16);
+}
+
+.flight-active-ring {
+  animation: flight-orbit-spin 16s linear infinite;
+}
+
+.flight-star-twinkle {
+  animation: flight-twinkle 4.4s ease-in-out infinite;
+}
+
+.planet-moon-orbit {
+  animation: flight-orbit-spin 12s linear infinite;
+}
+
+@keyframes flight-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.4px);
+  }
+}
+
+@keyframes flight-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flight-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-planet-float,
+  .flight-active-ring,
+  .flight-star-twinkle,
+  .planet-moon-orbit {
+    animation: none;
+  }
 }
 
 .flight-stations {
