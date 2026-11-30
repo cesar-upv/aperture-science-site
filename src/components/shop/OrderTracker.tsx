@@ -1,10 +1,77 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import DeliveryFlightMap from "./DeliveryFlightMap"
-import { findTracking } from "../../data/order-tracking"
+import { findTracking, type TrackingResult } from "../../data/order-tracking"
 import { findCareTicket } from "../../data/care-tickets"
 import { requestTypes } from "../../data/customer-care"
 import { useCareTickets } from "../../store/useCareTickets"
 import { shippingLabels, type Order } from "../../store/commerce"
+
+const stageDetailsByMethod: Record<Order["shippingMethod"], string[]> = {
+  standard: [
+    "Pedido confirmado y registrado en el sistema.",
+    "Validación final del emisor y sellado de transporte en Laboratorio Central.",
+    "Transporte especializado salió del Centro de Despacho.",
+    "Unidad asignada en ruta hacia el domicilio registrado.",
+    "Entrega completada y confirmada en destino.",
+  ],
+  express: [
+    "Pedido prioritario confirmado y asignado a despacho rápido.",
+    "Calibración acelerada y empaque presurizado concluidos.",
+    "Envío aéreo prioritario en tránsito hacia tu ciudad.",
+    "Mensajería prioritaria en ruta final de entrega.",
+    "Entrega Express completada y firmada.",
+  ],
+  pickup: [
+    "Pedido confirmado para recolección en Muelle 4.",
+    "Calibración de unidad y verificación de accesorios completada.",
+    "Paquete sellado y transferido al área de recepción.",
+    "Disponible para recolección en Muelle 4 con folio.",
+    "Entrega presencial completada en Muelle 4.",
+  ],
+  onsite: [
+    "Servicio corporativo confirmado en agenda del Sector C.",
+    "Equipo técnico y protocolos de cámara asignados.",
+    "Traslado regional coordinado y en tránsito.",
+    "Instalación y pruebas activas en Sector C.",
+    "Certificación y servicio presencial concluidos.",
+  ],
+}
+
+function applyDemoStep(
+  base: TrackingResult,
+  overrideStep: number | undefined,
+): TrackingResult {
+  if (overrideStep === undefined || overrideStep === base.currentStep) {
+    return base
+  }
+  const clamped = Math.max(0, Math.min(base.steps.length - 1, overrideStep))
+  const lastIndex = base.steps.length - 1
+  const status: TrackingResult["status"] =
+    clamped >= lastIndex ? "delivered" : "normal"
+  const details = stageDetailsByMethod[base.method]
+  const lastRealTime = new Date(
+    base.events[base.events.length - 1]?.at ?? base.estimatedAt,
+  ).getTime()
+  let extraOffset = 0
+
+  const events = base.steps.slice(0, clamped + 1).map((title, idx) => {
+    const existing = base.events.find((item) => item.title === title)
+    if (existing) return existing
+    extraOffset += 1
+    return {
+      title,
+      detail: details[idx] ?? `${title} completado en seguimiento.`,
+      at: new Date(lastRealTime + extraOffset * 18 * 3600_000).toISOString(),
+    }
+  })
+
+  return {
+    ...base,
+    currentStep: clamped,
+    status,
+    events,
+  }
+}
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleString("es-MX", {
@@ -24,13 +91,21 @@ export default function OrderTracker({
   const [searched, setSearched] = useState(initialFolio)
   const [attempted, setAttempted] = useState(!!initialFolio)
   const [now, setNow] = useState(() => new Date())
+  const [stepOverrides, setStepOverrides] = useState<Record<string, number>>({})
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000)
     return () => clearInterval(timer)
   }, [])
 
-  const orderResult = searched ? findTracking(searched, orders, now) : null
+  const baseOrderResult = searched ? findTracking(searched, orders, now) : null
+  const orderResult = useMemo(
+    () =>
+      baseOrderResult
+        ? applyDemoStep(baseOrderResult, stepOverrides[baseOrderResult.folio])
+        : null,
+    [baseOrderResult, stepOverrides],
+  )
   const ticketResult =
     !orderResult && searched ? findCareTicket(searched, tickets, now) : null
 
@@ -164,7 +239,23 @@ export default function OrderTracker({
               </p>
             )}
 
-            <DeliveryFlightMap key={orderResult.folio} result={orderResult} />
+            <DeliveryFlightMap
+              key={orderResult.folio}
+              result={orderResult}
+              baseStep={baseOrderResult?.currentStep ?? orderResult.currentStep}
+              onSelectStep={(nextStep) => {
+                const folio = orderResult.folio
+                setStepOverrides((prev) => ({ ...prev, [folio]: nextStep }))
+              }}
+              onResetStep={() => {
+                const folio = orderResult.folio
+                setStepOverrides((prev) => {
+                  const next = { ...prev }
+                  delete next[folio]
+                  return next
+                })
+              }}
+            />
 
             <div className="tracking-progress" aria-hidden="true">
               <i

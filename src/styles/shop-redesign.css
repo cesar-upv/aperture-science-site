@@ -1481,26 +1481,59 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  min-height: 34px;
+}
+
+.flight-head-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.flight-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-on-dark-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .flight-head-actions {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .flight-btn {
-  padding: 6px 12px;
+  height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--line-dark-strong);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-on-dark);
   font-size: var(--text-sm);
   font-weight: 500;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition:
     background-color 160ms ease,
+    border-color 160ms ease,
     transform 150ms var(--ease-out);
+}
+
+.flight-btn-icon {
+  width: 32px;
+  padding: 0;
+  color: var(--ink-on-dark-muted);
+}
+
+.flight-btn-icon:hover {
+  color: var(--ink-on-dark);
 }
 
 .flight-btn:hover {
@@ -1509,18 +1542,6 @@
 
 .flight-btn:active {
   transform: scale(0.97);
-}
-
-.flight-head-copy {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.flight-hint {
-  font-size: 0.8125rem;
-  color: var(--ink-on-dark-muted);
 }
 
 .flight-plot {
@@ -1532,6 +1553,15 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
+}
+
+.flight-ship-group {
+  pointer-events: none;
+  transition: transform 520ms var(--ease-out);
+}
+
+.flight-ship-group.is-dragging {
+  transition: none;
 }
 
 .flight-plot.is-dragging {
@@ -1607,6 +1637,9 @@
   .flight-star-twinkle,
   .planet-moon-orbit {
     animation: none;
+  }
+  .flight-ship-group {
+    transition: none;
   }
 }
 

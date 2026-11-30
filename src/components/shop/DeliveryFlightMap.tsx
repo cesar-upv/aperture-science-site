@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react"
 import type { TrackingResult } from "../../data/order-tracking"
+import LineIcon from "../LineIcon"
 import FlightShip from "./FlightShip"
 
 type Point = [number, number]
@@ -244,8 +245,14 @@ function PlanetBody({
 
 export default function DeliveryFlightMap({
   result,
+  baseStep,
+  onSelectStep,
+  onResetStep,
 }: {
   result: TrackingResult
+  baseStep?: number
+  onSelectStep?: (step: number) => void
+  onResetStep?: () => void
 }) {
   const uid = useId().replace(/:/g, "")
   const svgRef = useRef<SVGSVGElement>(null)
@@ -267,6 +274,7 @@ export default function DeliveryFlightMap({
   } | null>(null)
 
   const { currentStep, status, method } = result
+  const originalStep = baseStep ?? currentStep
   const active = inspected ?? currentStep
   const progress = Math.round(
     (currentStep / Math.max(1, result.steps.length - 1)) * 100,
@@ -290,7 +298,19 @@ export default function DeliveryFlightMap({
       ([x, y], i) => x !== DEFAULT_NODES[i][0] || y !== DEFAULT_NODES[i][1],
     )
 
-  const resetAll = () => {
+  const selectStation = (index: number) => {
+    setPan({ x: 0, y: 0 })
+    setInspected(index)
+    onSelectStep?.(index)
+  }
+
+  const returnToOriginal = () => {
+    setInspected(null)
+    setPan({ x: 0, y: 0 })
+    onResetStep?.()
+  }
+
+  const centerRoute = () => {
     setInspected(null)
     setPan({ x: 0, y: 0 })
     setNodes(DEFAULT_NODES.map(([x, y]) => [x, y]))
@@ -374,9 +394,7 @@ export default function DeliveryFlightMap({
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
     if (typeof d.kind === "number" && !d.moved) {
-      const idx = d.kind
-      setPan({ x: 0, y: 0 })
-      setInspected(idx === currentStep ? null : idx)
+      selectStation(d.kind)
     }
     dragRef.current = null
     setDragging(null)
@@ -388,6 +406,7 @@ export default function DeliveryFlightMap({
     status === "delivered" ? nodes.length - 1 : currentStep,
   )
   const shipPos = nodes[Math.min(nodes.length - 1, currentStep)]
+  const canReturn = inspected !== null || currentStep !== originalStep
 
   return (
     <section
@@ -400,26 +419,25 @@ export default function DeliveryFlightMap({
         <div className="flight-head-copy">
           <strong className="tabular">Avance de ruta · {progress}%</strong>
           <span className="flight-hint">
-            Arrastra el mapa o cualquier planeta para moverlo
+            Arrastra el mapa o cualquier planeta
           </span>
         </div>
         <div className="flight-head-actions">
-          {inspected !== null && (
+          {canReturn && (
             <button
               type="button"
-              className="flight-btn"
-              onClick={() => {
-                setInspected(null)
-                setPan({ x: 0, y: 0 })
-              }}
+              className="flight-btn flight-btn-icon"
+              onClick={returnToOriginal}
+              aria-label="Volver a posición actual"
+              title="Volver a posición actual"
             >
-              Volver a posición actual
+              <LineIcon name="close" size={14} />
             </button>
           )}
           <button
             type="button"
             className="flight-btn"
-            onClick={resetAll}
+            onClick={centerRoute}
             data-dirty={isMoved ? "true" : undefined}
           >
             Centrar ruta
@@ -639,15 +657,18 @@ export default function DeliveryFlightMap({
           )
         })}
 
-        {/* Aperture delivery shuttle hovering near active step */}
-        {status !== "delivered" && (
-          <g
-            transform={`translate(${(shipPos[0] + 18).toFixed(1)} ${(shipPos[1] - 20).toFixed(1)}) scale(0.42)`}
-            style={{ color: accent, pointerEvents: "none" }}
-          >
-            <FlightShip engines />
+        {/* Aperture delivery shuttle smoothly glides to the selected stage */}
+        <g
+          className={`flight-ship-group${dragging !== null ? " is-dragging" : ""}`}
+          style={{
+            transform: `translate(${(shipPos[0] + 18).toFixed(1)}px, ${(shipPos[1] - 20).toFixed(1)}px)`,
+            color: accent,
+          }}
+        >
+          <g transform="scale(0.42)">
+            <FlightShip engines={status !== "delivered"} />
           </g>
-        )}
+        </g>
       </svg>
 
       <div
@@ -660,10 +681,7 @@ export default function DeliveryFlightMap({
             key={step}
             type="button"
             aria-pressed={active === index}
-            onClick={() => {
-              setPan({ x: 0, y: 0 })
-              setInspected(index === currentStep ? null : index)
-            }}
+            onClick={() => selectStation(index)}
           >
             {index + 1}. {step}
           </button>
