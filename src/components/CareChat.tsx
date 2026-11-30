@@ -4,13 +4,19 @@ import LineIcon from "./LineIcon"
 import { chatGreeting, chatTopics, type CareLink } from "../data/customer-care"
 import { careActionReply, careQuickActions } from "../data/care-actions"
 import { formatPrice, type CatalogItem } from "../data/catalog"
-import { useShop } from "../store/ShopContext"
+import { useShop, type SupportPanel } from "../store/ShopContext"
+
+type PanelAction = {
+  panel: SupportPanel
+  label: string
+}
 
 type Message = {
   id: number
   from: "asistente" | "cliente"
   text: string
   link?: CareLink
+  panelAction?: PanelAction
   products?: CatalogItem[]
 }
 
@@ -72,11 +78,16 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
     const reply = careActionReply(actionId)
     if (!action || !reply) return
     setMenuOpen(false)
-    exchange(action.label, { text: reply.text, products: reply.products })
-    if (reply.panel) {
-      onClose?.()
-      openSupport(reply.panel)
-    }
+    const isTracking = reply.panel === "tracking"
+    exchange(action.label, {
+      text: isTracking
+        ? "Puedes consultar el estado de tu pedido o solicitud ingresando tu folio en el portal de postventa."
+        : reply.text,
+      products: reply.products,
+      panelAction: isTracking
+        ? { panel: "tracking", label: "Abrir seguimiento de pedidos" }
+        : undefined,
+    })
   }
 
   const submitDraft = (event: FormEvent) => {
@@ -84,13 +95,17 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
     const clean = draft.trim()
     if (!clean || pending) return
     setDraft("")
+    setMenuOpen(false)
     const norm = normalizeText(clean)
 
-    if (/rastrea|folio|guia|pedido/.test(norm)) {
-      const reply = careActionReply("tracking")!
-      exchange(clean, { text: reply.text })
-      onClose?.()
-      openSupport("tracking")
+    if (/rastrea|folio|guia|pedido|donde va/.test(norm)) {
+      exchange(clean, {
+        text: "Puedes consultar el estado de tu pedido o solicitud ingresando tu folio en el portal de postventa.",
+        panelAction: {
+          panel: "tracking",
+          label: "Abrir seguimiento de pedidos",
+        },
+      })
       return
     }
     if (/econom|barat|accesibl|presupuesto/.test(norm)) {
@@ -125,11 +140,9 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
     }
 
     exchange(clean, {
-      text: "Puedo orientarte sobre compras, entregas, devoluciones, pagos, rastreo de pedidos o atención a quejas. También puedes elegir un tema desde el menú de ayuda.",
+      text: "Puedo orientarte sobre compras, entregas, devoluciones, pagos, rastreo de pedidos o atención a quejas. También puedes elegir un tema desde el botón +.",
     })
   }
-
-  const showInlineSuggestions = messages.length === 1 && !pending
 
   return (
     <section
@@ -192,6 +205,18 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
                 {message.link.label} →
               </a>
             )}
+            {message.panelAction && (
+              <button
+                type="button"
+                className="care-bubble-action"
+                onClick={() => {
+                  onClose?.()
+                  openSupport(message.panelAction!.panel)
+                }}
+              >
+                {message.panelAction.label} →
+              </button>
+            )}
             {message.products && (
               <ul className="care-chat-recommendations">
                 {message.products.map((product) => (
@@ -213,20 +238,6 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
           </div>
         ))}
 
-        {showInlineSuggestions && (
-          <div className="chat-inline-suggestions" role="group" aria-label="Temas frecuentes">
-            {chatTopics.slice(0, 4).map((topic) => (
-              <button
-                type="button"
-                key={topic.id}
-                onClick={() => ask(topic.id)}
-              >
-                {topic.question}
-              </button>
-            ))}
-          </div>
-        )}
-
         {pending && (
           <div className="care-bubble from-asistente chat-typing">
             <span>ATLAS está escribiendo…</span>
@@ -235,7 +246,11 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
       </div>
 
       {menuOpen && (
-        <div className="chat-menu-sheet" role="region" aria-label="Opciones rápidas de soporte">
+        <div
+          className="chat-menu-sheet"
+          role="region"
+          aria-label="Opciones rápidas de soporte"
+        >
           <div className="chat-menu-group">
             <span className="chat-menu-heading">Temas frecuentes</span>
             <div className="chat-menu-list">
@@ -258,16 +273,16 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
               {careQuickActions
                 .filter((action) => action.id !== "map")
                 .map((action) => (
-                <button
-                  type="button"
-                  key={action.id}
-                  disabled={!!pending}
-                  onClick={() => quickAsk(action.id)}
-                >
-                  <span>{action.label}</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              ))}
+                  <button
+                    type="button"
+                    key={action.id}
+                    disabled={!!pending}
+                    onClick={() => quickAsk(action.id)}
+                  >
+                    <span>{action.label}</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                ))}
             </div>
           </div>
         </div>

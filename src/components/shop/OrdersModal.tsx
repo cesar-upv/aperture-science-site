@@ -108,52 +108,61 @@ export default function OrdersModal({
             return (
               <li
                 key={order.id}
+                className="post-order-card"
                 style={{ animationDelay: `${Math.min(6, idx) * 45}ms` }}
               >
-                <div className="post-order-head">
-                  <strong className="mono post-folio">{order.id}</strong>
-                  <time dateTime={order.createdAt}>
-                    {new Date(order.createdAt).toLocaleDateString("es-MX")}
-                  </time>
+                <div className="post-order-main">
+                  <div className="post-order-head">
+                    <div className="post-order-id-group">
+                      <strong className="mono post-folio">{order.id}</strong>
+                      <time dateTime={order.createdAt}>
+                        {new Date(order.createdAt).toLocaleDateString("es-MX")}
+                      </time>
+                    </div>
+                    <span className={`post-state is-${tracking.status}`}>
+                      {tracking.steps[tracking.currentStep]}
+                    </span>
+                  </div>
+
+                  <p className="post-order-items">
+                    {order.lines
+                      .map((line) => `${line.quantity} × ${line.name}`)
+                      .join(" · ")}
+                  </p>
+
+                  <strong className="post-order-total">
+                    {formatPrice(order.totals.total)}
+                  </strong>
+
+                  <OrderProgressTrack
+                    method={order.shippingMethod}
+                    step={tracking.currentStep}
+                    status={tracking.status}
+                  />
+
+                  <div className="post-actions">
+                    <button
+                      type="button"
+                      className="shop-secondary"
+                      aria-label={`Ver comprobante de ${order.id}`}
+                      onClick={() => onReceipt(order)}
+                    >
+                      Ver / imprimir comprobante
+                    </button>
+                    <button
+                      type="button"
+                      className="shop-text-button"
+                      aria-label={`Rastrear ${order.id}`}
+                      onClick={() => onTrack(order.id)}
+                    >
+                      Rastrear pedido
+                    </button>
+                  </div>
                 </div>
-                <p>
-                  {order.lines
-                    .map((line) => `${line.quantity} × ${line.name}`)
-                    .join(" · ")}
-                </p>
-                <div className="post-order-head">
-                  <strong>{formatPrice(order.totals.total)}</strong>
-                  <span className="post-state">
-                    {tracking.steps[tracking.currentStep]}
-                  </span>
-                </div>
-                <OrderProgressTrack
-                  method={order.shippingMethod}
-                  step={tracking.currentStep}
-                  status={tracking.status}
-                />
-                <div className="post-actions">
-                  <button
-                    type="button"
-                    className="shop-secondary"
-                    aria-label={`Ver comprobante de ${order.id}`}
-                    onClick={() => onReceipt(order)}
-                  >
-                    Ver / imprimir comprobante
-                  </button>
-                  <button
-                    type="button"
-                    className="shop-text-button"
-                    aria-label={`Rastrear ${order.id}`}
-                    onClick={() => onTrack(order.id)}
-                  >
-                    Rastrear pedido
-                  </button>
-                </div>
-                <details className="order-qr-details">
-                  <summary>Código QR de rastreo</summary>
+
+                <div className="post-order-qr">
                   <TrackingQR folio={order.id} />
-                </details>
+                </div>
               </li>
             )
           })}

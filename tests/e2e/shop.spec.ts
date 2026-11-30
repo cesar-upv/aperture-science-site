@@ -153,8 +153,13 @@ test("áreas y cultura son interactivas, galería navega y soporte flotante regi
 
   await page.getByRole("button", { name: "Abrir chat de soporte" }).click()
   await expect(page.locator("#chat-atencion")).toBeVisible()
+  await page.getByRole("button", { name: "Ver temas y acciones rápidas" }).click()
   await page.getByRole("button", { name: "¿Cómo compro un producto?" }).click()
   await expect(page.locator(".care-bubble")).toHaveCount(3)
+  await page.locator("#care-chat-input").fill("¿Dónde va mi pedido?")
+  await page.getByRole("button", { name: "Enviar mensaje" }).click()
+  await expect(page.getByRole("button", { name: /Abrir seguimiento de pedidos/ })).toBeVisible()
+  await expect(page.locator(".shop-dialog[open]")).toHaveCount(0)
   await page.getByRole("button", { name: "Cerrar chat", exact: true }).click()
 
   await page.locator("#quejas").scrollIntoViewIfNeeded()
