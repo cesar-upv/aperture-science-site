@@ -1,17 +1,11 @@
-import React, { useMemo, useState } from "react"
-import ReactDOM from "react-dom/client"
-import { useSmoothScroll } from "./utils/useSmoothScroll"
+import { useMemo, useState } from "react"
 import { Brand, Arrow } from "./components/ui"
 import LineIcon from "./components/LineIcon"
 import SoundControl from "./components/SoundControl"
 import ProductCard from "./components/ProductCard"
 import ProductDialog from "./components/ProductDialog"
 import CatalogOffers from "./components/CatalogOffers"
-import FloatingChat from "./components/FloatingChat"
-import PortalTransition from "./components/PortalTransition"
-import { ShopProvider } from "./store/ShopProvider"
 import { useShop } from "./store/ShopContext"
-import ShopUI from "./components/shop/ShopUI"
 import { CartButton } from "./components/shop/ShopButtons"
 import StoreTrust from "./components/shop/StoreTrust"
 import { matchesCatalogSearch } from "./data/catalog-search"
@@ -22,14 +16,11 @@ import {
   contactEmail,
   type CatalogGroup,
 } from "./data/catalog"
-import "./index.css"
-import "./styles/aperture.css"
 
 type Filter = CatalogGroup | "todos"
 type Sort = "destacados" | "menor" | "mayor"
 
-function CatalogPage() {
-  useSmoothScroll()
+export function CatalogPage() {
   const { openSupport } = useShop()
   const [filter, setFilter] = useState<Filter>("todos")
   const [sort, setSort] = useState<Sort>("destacados")
@@ -324,17 +315,8 @@ function CatalogPage() {
         onSelect={setSelected}
         onClose={() => setSelected(null)}
       />
-      <FloatingChat />
-      <PortalTransition />
     </>
   )
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <ShopProvider>
-      <CatalogPage />
-      <ShopUI />
-    </ShopProvider>
-  </React.StrictMode>,
-)
+export default CatalogPage

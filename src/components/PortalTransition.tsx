@@ -1,163 +1,180 @@
 import { useEffect, useRef, useState } from "react"
 import { playSound } from "../utils/sound"
 
-type PortalColor = "blue" | "orange"
-type TransitionState = {
-  mode: "enter" | "exit"
-  color: PortalColor
-  label: string
-}
+export type PortalDirection = "to-catalog" | "to-home"
 
-const STORAGE_KEY = "aperture.portal.transition"
+type Props = {
+  direction: PortalDirection | null
+  onMidpoint: () => void
+  onComplete: () => void
+}
 
 const VERT_SRC = `
 attribute vec2 a_position;
-varying vec2 v_uv;
 void main() {
-  v_uv = a_position * 0.5 + 0.5;
   gl_Position = vec4(a_position, 0.0, 1.0);
 }
 `
 
+// Pure analytical Aperture Portal SDF + 3D perspective wormhole rings.
+// Zero pow() on negative inputs, zero heavy noise loops -> silky 60fps with crisp Portal 2 bloom.
 const FRAG_SRC = `
-precision mediump float;
-varying vec2 v_uv;
+precision highp float;
+
 uniform vec2 u_resolution;
 uniform float u_time;
-uniform float u_progress;
-uniform float u_mode;
-uniform vec3 u_color;
-uniform vec3 u_core;
+uniform float u_progress; // 0..0.5 enter portal, 0.5..1.0 exit paired portal
+uniform vec3 u_enterColor;
+uniform vec3 u_enterCore;
+uniform vec3 u_exitColor;
+uniform vec3 u_exitCore;
 
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+float easeInOutCubic(float t) {
+  if (t < 0.5) return 4.0 * t * t * t;
+  float u = -2.0 * t + 2.0;
+  return 1.0 - (u * u * u) * 0.5;
 }
 
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+float easeOutQuart(float t) {
+  float u = 1.0 - t;
+  float u2 = u * u;
+  return 1.0 - u2 * u2;
 }
 
-float fbm(vec2 p) {
-  float value = 0.0;
-  float amp = 0.55;
-  for (int i = 0; i < 3; i++) {
-    value += amp * noise(p);
-    p *= 2.08;
-    amp *= 0.5;
-  }
-  return value;
+// Subtle high-frequency plasma shimmer around the crisp Aperture oval perimeter
+float rimRipple(float angle, float t) {
+  float w1 = sin(angle * 7.0 + t * 8.5) * 0.44;
+  float w2 = sin(angle * 13.0 - t * 12.0) * 0.32;
+  float w3 = cos(angle * 23.0 + t * 16.0) * 0.24;
+  return (w1 + w2 + w3) * 0.0055;
+}
+
+// Crisp Aperture cleanroom 3D perspective tunnel inside the portal:
+// Entering the Blue portal shows fine architectural light ribs rushing past
+// with the paired Orange exit portal glowing softly from the distant vanishing point.
+vec3 tunnelInterior(vec2 uv, float t, vec3 enterCol, vec3 exitCol, float blend) {
+  float r = length(uv);
+  float angle = atan(uv.y, uv.x);
+
+  // Deep cleanroom obsidian slate (#060a12)
+  vec3 deep = vec3(0.024, 0.038, 0.068);
+
+  // Perspective z-coordinate rushing smoothly toward viewer
+  float depth = 0.56 / (r + 0.11);
+
+  // Razor-thin architectural rings (cleanroom test-chamber light ribs)
+  float wave = abs(sin((depth - t * 3.8) * 3.14159));
+  float thinRing = smoothstep(0.94, 0.996, wave);
+  float softHalo = smoothstep(0.74, 0.99, wave) * 0.16;
+  float ringFade = smoothstep(0.03, 0.26, r) * exp(-r * 0.65);
+
+  // Delicate spiral energy filaments (fine, not chunky spokes)
+  float s1 = 0.5 + 0.5 * cos(angle * 10.0 - depth * 1.6 - t * 4.4);
+  float s2 = s1 * s1;
+  float filaments = (s2 * s2 * s2) * smoothstep(0.06, 0.45, r) * exp(-r * 0.8) * 0.18;
+
+  // Color shifts along depth: outer walls carry enterCol, distant vanishing core glows with exitCol
+  float coreProximity = exp(-r * 3.8);
+  vec3 wallTint = mix(enterCol, exitCol, clamp(blend * 0.85 + coreProximity * 0.55, 0.0, 1.0));
+
+  // Distant paired portal bloom emerging from the center vanishing point
+  float exitCore = exp(-r * 5.2) * (0.28 + 0.52 * blend);
+  float exitAura = exp(-r * 2.1) * (0.14 + 0.22 * blend);
+
+  vec3 col = deep;
+  col += wallTint * ((thinRing * 0.62 + softHalo) * ringFade);
+  col += wallTint * filaments;
+  col += exitCol * exitAura + mix(exitCol, vec3(1.0), 0.55) * exitCore;
+  return col;
 }
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);
+  float minDim = min(u_resolution.x, u_resolution.y);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / minDim;
   float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-  // Iconic Aperture vertical oval at small radius, smoothly rounding out as it expands
-  float ovalBlend = smoothstep(0.0, 0.72, u_progress);
-  vec2 p = vec2(uv.x * mix(1.24, 1.0, ovalBlend), uv.y * mix(0.88, 1.0, ovalBlend));
+  float maxRadius = length(vec2(aspect * 0.52, 0.52)) * 1.42;
 
-  float r = length(p);
-  float angle = atan(p.y, p.x);
+  if (u_progress < 0.5) {
+    // PHASE 1: Enter Portal (classic vertical oval expanding smoothly to engulf viewport)
+    float localT = clamp(u_progress * 2.0, 0.0, 1.0);
+    float eased = easeInOutCubic(localT);
 
-  // Living quantum plasma swirl along the portal edge
-  float swirl1 = fbm(vec2(angle * 3.0 + u_time * 3.2, r * 4.5 - u_time * 2.8));
-  float swirl2 = fbm(vec2(angle * 5.0 - u_time * 4.1, r * 6.5 + u_time * 2.2));
-  float plasma = mix(swirl1, swirl2, 0.45);
-  float rimWarp = (plasma - 0.5) * 0.095;
+    float oval = smoothstep(0.0, 0.72, eased);
+    vec2 p = vec2(uv.x * mix(1.42, 1.0, oval), uv.y * mix(0.82, 1.0, oval));
+    float r = length(p);
+    float angle = atan(p.y, p.x);
 
-  float maxRadius = length(vec2(aspect * 0.55, 0.55)) * 1.48;
-
-  if (u_mode < 0.5) {
-    // DEPARTURE: Portal opens from center and engulfs the viewport
-    float eased = pow(u_progress, 1.35);
     float radius = eased * maxRadius;
-    float d = (r + rimWarp) - radius;
+    float wave = rimRipple(angle, u_time) * smoothstep(0.0, 0.20, localT);
+    float d = (r + wave) - radius;
 
-    // Deep dark quantum chamber inside the portal
-    float inside = 1.0 - smoothstep(-0.025, 0.015, d);
+    float inside = 1.0 - smoothstep(-0.012, 0.010, d);
 
-    // Swirling vortex wisps inside the dark interior
-    float vortexAngle = angle + 2.4 / (r + 0.35) - u_time * 3.6;
-    float vortex = fbm(vec2(cos(vortexAngle) * 2.2 + r * 3.0, sin(vortexAngle) * 2.2 + u_time * 1.6));
-    vec3 interior = mix(vec3(0.03, 0.055, 0.095), u_color * 0.42, vortex * 0.55 * smoothstep(0.0, 0.55, r));
+    // Sharp white-hot filament + electric corona + atmospheric outer bloom (zero pow!)
+    float presence = smoothstep(0.0, 0.08, localT) * (1.0 - smoothstep(0.86, 1.0, localT));
+    float df = d / 0.0095;
+    float dc = d / 0.038;
+    float db = d / 0.095;
+    float filament = exp(-(df * df)) * presence;
+    float corona = exp(-(dc * dc)) * presence;
+    float outerBloom = exp(-(db * db)) * 0.50 * presence;
 
-    // Luminous Aperture rim (hot core + outer electric corona)
-    float ringFade = smoothstep(0.0, 0.08, u_progress) * (1.0 - smoothstep(0.88, 1.0, u_progress));
-    float coreBand = exp(-pow(d / 0.022, 2.0)) * ringFade;
-    float haloBand = exp(-pow(d / 0.075, 2.0)) * (0.75 + plasma * 0.55) * ringFade;
-    float spark = pow(max(0.0, swirl2), 3.0) * exp(-pow(d / 0.05, 2.0)) * 1.4 * ringFade;
+    float arc = 0.72 + 0.28 * sin(angle * 4.0 - u_time * 9.5);
 
-    vec3 glow = u_color * (haloBand * 1.35) + u_core * (coreBand * 1.65 + spark);
-    float alpha = clamp(inside + haloBand * 0.92 + coreBand, 0.0, 1.0);
-    vec3 finalCol = interior * inside + glow;
+    vec3 interior = tunnelInterior(uv, u_time, u_enterColor, u_exitColor, localT * 0.5);
+    vec3 rimGlow = u_enterColor * (corona * 1.35 * arc + outerBloom) + u_enterCore * (filament * 1.9);
+
+    vec3 finalCol = clamp(interior * inside + rimGlow, 0.0, 1.0);
+    float rimEnergy = max(rimGlow.r, max(rimGlow.g, rimGlow.b));
+    float alpha = clamp(max(inside, rimEnergy), 0.0, 1.0);
 
     gl_FragColor = vec4(finalCol, alpha);
   } else {
-    // ARRIVAL: Expanding portal iris reveals the destination page from center outward
-    float eased = 1.0 - pow(1.0 - u_progress, 2.6);
-    float holeRadius = eased * maxRadius * 1.08;
-    float d = (r + rimWarp) - holeRadius;
+    // PHASE 2: Exit Paired Portal (opens cleanly from center in paired opposite color)
+    float localT = clamp((u_progress - 0.5) * 2.0, 0.0, 1.0);
+    float eased = easeOutQuart(localT);
 
-    // Outside the expanding hole is still the quantum portal void
-    float veil = smoothstep(-0.02, 0.025, d);
+    float oval = smoothstep(0.0, 0.58, eased);
+    vec2 p = vec2(uv.x * mix(1.36, 1.0, oval), uv.y * mix(0.84, 1.0, oval));
+    float r = length(p);
+    float angle = atan(p.y, p.x);
 
-    float vortexAngle = angle - 2.0 / (r + 0.4) + u_time * 3.2;
-    float vortex = fbm(vec2(cos(vortexAngle) * 2.0 + r * 2.8, sin(vortexAngle) * 2.0 - u_time * 1.4));
-    vec3 interior = mix(vec3(0.03, 0.055, 0.095), u_color * 0.36, vortex * 0.5);
+    float holeRadius = eased * maxRadius * 1.06;
+    float wave = rimRipple(angle, u_time + 2.0) * smoothstep(0.0, 0.12, localT) * (1.0 - localT * 0.45);
+    float d = (r + wave) - holeRadius;
 
-    float ringFade = (1.0 - smoothstep(0.76, 1.0, u_progress));
-    float coreBand = exp(-pow(d / 0.022, 2.0)) * ringFade;
-    float haloBand = exp(-pow(d / 0.075, 2.0)) * (0.72 + plasma * 0.5) * ringFade;
+    // Outside the expanding iris is the receding quantum tunnel (100% solid at localT = 0)
+    float veil = mix(1.0, smoothstep(-0.010, 0.014, d), smoothstep(0.0, 0.05, localT));
 
-    vec3 glow = u_color * (haloBand * 1.35) + u_core * (coreBand * 1.65);
-    float alpha = clamp(veil + haloBand * 0.9 + coreBand, 0.0, 1.0) * (1.0 - smoothstep(0.92, 1.0, u_progress));
-    vec3 finalCol = interior * veil + glow;
+    float presence = smoothstep(0.0, 0.08, localT) * (1.0 - smoothstep(0.76, 1.0, localT));
+    float df = d / 0.0095;
+    float dc = d / 0.038;
+    float db = d / 0.095;
+    float filament = exp(-(df * df)) * presence;
+    float corona = exp(-(dc * dc)) * presence;
+    float outerBloom = exp(-(db * db)) * 0.50 * presence;
+    float arc = 0.72 + 0.28 * sin(angle * 4.0 + u_time * 9.5);
+
+    vec3 interior = tunnelInterior(uv, u_time, u_enterColor, u_exitColor, 0.5 + localT * 0.5);
+    vec3 rimGlow = u_exitColor * (corona * 1.35 * arc + outerBloom) + u_exitCore * (filament * 1.9);
+
+    float fadeOut = 1.0 - smoothstep(0.90, 1.0, localT);
+    vec3 finalCol = clamp((interior * veil + rimGlow) * fadeOut, 0.0, 1.0);
+    float rimEnergy = max(rimGlow.r, max(rimGlow.g, rimGlow.b));
+    float alpha = clamp(max(veil, rimEnergy) * fadeOut, 0.0, 1.0);
 
     gl_FragColor = vec4(finalCol, alpha);
   }
 }
 `
 
-function pageKind(pathname: string): "catalog" | "home" {
-  return pathname.toLowerCase().includes("catalogo") ? "catalog" : "home"
-}
-
-function readPendingArrival(): TransitionState | null {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    sessionStorage.removeItem(STORAGE_KEY)
-    const parsed = JSON.parse(raw) as {
-      color?: PortalColor
-      at?: number
-      label?: string
-    }
-    if (!parsed.at || Date.now() - parsed.at > 4500) return null
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return null
-    }
-    return {
-      mode: "exit",
-      color: parsed.color === "orange" ? "orange" : "blue",
-      label: parsed.label ?? "",
-    }
-  } catch {
-    return null
-  }
-}
-
 function initWebGL(canvas: HTMLCanvasElement) {
   const gl =
-    canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false }) ||
+    canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true }) ||
     canvas.getContext("experimental-webgl", {
       alpha: true,
-      premultipliedAlpha: false,
+      premultipliedAlpha: true,
+      antialias: true,
     })
   if (!gl || !(gl instanceof WebGLRenderingContext)) return null
 
@@ -199,13 +216,13 @@ function initWebGL(canvas: HTMLCanvasElement) {
 
   return {
     gl,
-    program,
     uResolution: gl.getUniformLocation(program, "u_resolution"),
     uTime: gl.getUniformLocation(program, "u_time"),
     uProgress: gl.getUniformLocation(program, "u_progress"),
-    uMode: gl.getUniformLocation(program, "u_mode"),
-    uColor: gl.getUniformLocation(program, "u_color"),
-    uCore: gl.getUniformLocation(program, "u_core"),
+    uEnterColor: gl.getUniformLocation(program, "u_enterColor"),
+    uEnterCore: gl.getUniformLocation(program, "u_enterCore"),
+    uExitColor: gl.getUniformLocation(program, "u_exitColor"),
+    uExitCore: gl.getUniformLocation(program, "u_exitCore"),
     destroy: () => {
       gl.deleteBuffer(buffer)
       gl.deleteShader(vs)
@@ -215,109 +232,47 @@ function initWebGL(canvas: HTMLCanvasElement) {
   }
 }
 
-export default function PortalTransition() {
-  const [transition, setTransition] = useState<TransitionState | null>(() =>
-    readPendingArrival(),
-  )
-  const [fallbackMode, setFallbackMode] = useState(false)
+export default function PortalTransition({
+  direction,
+  onMidpoint,
+  onComplete,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const navHrefRef = useRef<string | null>(null)
-  const activeRef = useRef(false)
+  const [fallbackMode, setFallbackMode] = useState(false)
+  const callbacksRef = useRef({ onMidpoint, onComplete })
+  callbacksRef.current = { onMidpoint, onComplete }
 
-  // Intercept cross-page links between Inicio <-> Catálogo
   useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (
-        activeRef.current ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return
-      }
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!direction) return
 
-      const anchor = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
-        "a[href]",
-      )
-      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) {
-        return
-      }
-      const rawHref = anchor.getAttribute("href")
-      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:")) {
-        return
-      }
-
-      let dest: URL
-      try {
-        dest = new URL(anchor.href, window.location.href)
-      } catch {
-        return
-      }
-      if (dest.origin !== window.location.origin) return
-
-      const fromKind = pageKind(window.location.pathname)
-      const toKind = pageKind(dest.pathname)
-      if (fromKind === toKind) return
-
-      event.preventDefault()
-      activeRef.current = true
-      navHrefRef.current = dest.href
-
-      const goingToCatalog = toKind === "catalog"
-      const enterColor: PortalColor = goingToCatalog ? "blue" : "orange"
-      const exitColor: PortalColor = goingToCatalog ? "orange" : "blue"
-      const label = goingToCatalog
-        ? "Conectando con el catálogo…"
-        : "Regresando a las instalaciones…"
-
-      try {
-        sessionStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ color: exitColor, at: Date.now(), label }),
-        )
-      } catch {
-        // Ignore storage errors in private contexts
-      }
-
-      playSound("portal")
-      setTransition({ mode: "enter", color: enterColor, label })
-    }
-
-    document.addEventListener("click", onClick, true)
-    return () => document.removeEventListener("click", onClick, true)
-  }, [])
-
-  // Run WebGL shader animation whenever a transition is active
-  useEffect(() => {
-    if (!transition) return
+    playSound("portal")
+    const totalDuration = 860
+    let swapped = false
 
     const canvas = canvasRef.current
     const ctx = canvas ? initWebGL(canvas) : null
-    const duration = transition.mode === "enter" ? 540 : 520
 
     if (!ctx || !canvas) {
       setFallbackMode(true)
-      const timeout = window.setTimeout(() => {
-        if (transition.mode === "enter" && navHrefRef.current) {
-          window.location.assign(navHrefRef.current)
-        } else {
-          setTransition(null)
-          setFallbackMode(false)
-          activeRef.current = false
-        }
-      }, duration)
-      return () => clearTimeout(timeout)
+      const midTimer = window.setTimeout(() => {
+        swapped = true
+        callbacksRef.current.onMidpoint()
+      }, totalDuration * 0.5)
+      const endTimer = window.setTimeout(() => {
+        setFallbackMode(false)
+        callbacksRef.current.onComplete()
+      }, totalDuration)
+      return () => {
+        clearTimeout(midTimer)
+        clearTimeout(endTimer)
+      }
     }
 
     setFallbackMode(false)
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const resize = () => {
-      const scale = Math.min(1, 960 / Math.max(window.innerWidth, window.innerHeight, 1))
-      const w = Math.max(1, Math.floor(window.innerWidth * scale))
-      const h = Math.max(1, Math.floor(window.innerHeight * scale))
+      const w = Math.max(1, Math.floor(window.innerWidth * dpr))
+      const h = Math.max(1, Math.floor(window.innerHeight * dpr))
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
@@ -327,34 +282,51 @@ export default function PortalTransition() {
     resize()
     window.addEventListener("resize", resize)
 
-    const isBlue = transition.color === "blue"
-    const colorRgb = isBlue ? [0.06, 0.48, 1.0] : [1.0, 0.42, 0.06]
-    const coreRgb = isBlue ? [0.7, 0.91, 1.0] : [1.0, 0.88, 0.65]
+    const blue = [0.08, 0.52, 1.0] as const
+    const blueCore = [0.82, 0.95, 1.0] as const
+    const orange = [1.0, 0.45, 0.08] as const
+    const orangeCore = [1.0, 0.92, 0.78] as const
+
+    const enterColor = direction === "to-catalog" ? blue : orange
+    const enterCore = direction === "to-catalog" ? blueCore : orangeCore
+    const exitColor = direction === "to-catalog" ? orange : blue
+    const exitCore = direction === "to-catalog" ? orangeCore : blueCore
 
     let rafId = 0
-    const start = performance.now()
+    let lastNow: number | null = null
+    let elapsed = 0
 
     const render = (now: number) => {
-      const elapsed = now - start
-      const progress = Math.min(1, elapsed / duration)
+      if (lastNow === null) {
+        lastNow = now
+      } else {
+        // Clamp per-frame delta so the paired exit portal never skips frames
+        // even if mounting the destination route causes a brief main-thread hitch.
+        elapsed += Math.min(45, Math.max(0, now - lastNow))
+        lastNow = now
+      }
+      const progress = Math.min(1, elapsed / totalDuration)
+
+      if (!swapped && progress >= 0.5) {
+        swapped = true
+        callbacksRef.current.onMidpoint()
+      }
 
       ctx.gl.clearColor(0, 0, 0, 0)
       ctx.gl.clear(ctx.gl.COLOR_BUFFER_BIT)
       ctx.gl.uniform2f(ctx.uResolution, canvas.width, canvas.height)
       ctx.gl.uniform1f(ctx.uTime, elapsed * 0.001)
       ctx.gl.uniform1f(ctx.uProgress, progress)
-      ctx.gl.uniform1f(ctx.uMode, transition.mode === "enter" ? 0.0 : 1.0)
-      ctx.gl.uniform3f(ctx.uColor, colorRgb[0], colorRgb[1], colorRgb[2])
-      ctx.gl.uniform3f(ctx.uCore, coreRgb[0], coreRgb[1], coreRgb[2])
+      ctx.gl.uniform3f(ctx.uEnterColor, enterColor[0], enterColor[1], enterColor[2])
+      ctx.gl.uniform3f(ctx.uEnterCore, enterCore[0], enterCore[1], enterCore[2])
+      ctx.gl.uniform3f(ctx.uExitColor, exitColor[0], exitColor[1], exitColor[2])
+      ctx.gl.uniform3f(ctx.uExitCore, exitCore[0], exitCore[1], exitCore[2])
       ctx.gl.drawArrays(ctx.gl.TRIANGLES, 0, 6)
 
       if (progress < 1) {
         rafId = requestAnimationFrame(render)
-      } else if (transition.mode === "enter" && navHrefRef.current) {
-        window.location.assign(navHrefRef.current)
       } else {
-        setTransition(null)
-        activeRef.current = false
+        callbacksRef.current.onComplete()
       }
     }
 
@@ -365,25 +337,18 @@ export default function PortalTransition() {
       window.removeEventListener("resize", resize)
       ctx.destroy()
     }
-  }, [transition])
+  }, [direction])
 
-  if (!transition) return null
+  if (!direction) return null
 
   return (
     <div
-      className={`portal-transition is-${transition.mode} is-${transition.color}${fallbackMode ? " is-fallback" : ""}`}
-      role="status"
-      aria-live="polite"
-      aria-label={transition.label || "Transición de portal"}
+      className={`portal-transition is-${direction}${fallbackMode ? " is-fallback" : ""}`}
+      role="presentation"
+      aria-hidden="true"
     >
       <canvas ref={canvasRef} className="portal-transition-canvas" />
-      {fallbackMode && <div className="portal-transition-ring" aria-hidden="true" />}
-      {transition.mode === "enter" && (
-        <div className="portal-transition-hud" aria-hidden="true">
-          <span className="portal-hud-brand">APERTURE SCIENCE</span>
-          <span className="portal-hud-label">{transition.label}</span>
-        </div>
-      )}
+      {fallbackMode && <div className="portal-transition-ring" />}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import Lenis from "lenis"
 
-export function useSmoothScroll() {
+export function useSmoothScroll(routeKey = "home") {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (reduced.matches) return
@@ -22,13 +22,14 @@ export function useSmoothScroll() {
 
     document.documentElement.classList.add("lenis", "lenis-smooth")
 
-    const progressBar = document.querySelector<HTMLElement>(".scroll-progress-bar")
     const updateProgress = (progress: number) => {
+      const progressBar = document.querySelector<HTMLElement>(".scroll-progress-bar")
       if (progressBar) {
         progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`
       }
     }
 
+    updateProgress(0)
     lenis.on("scroll", ({ progress }) => updateProgress(progress))
 
     let rafId = 0
@@ -65,8 +66,7 @@ export function useSmoothScroll() {
       document.removeEventListener("click", onAnchorClick)
       reduced.removeEventListener("change", onMotionChange)
       document.documentElement.classList.remove("lenis", "lenis-smooth")
-      if (progressBar) progressBar.style.transform = "scaleX(0)"
       lenis.destroy()
     }
-  }, [])
+  }, [routeKey])
 }

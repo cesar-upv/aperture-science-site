@@ -4321,19 +4321,15 @@
   flex-wrap: wrap;
 }
 
-/* ---------- PORTAL SHADER CROSS-PAGE TRANSITION ---------- */
+/* ---------- PORTAL SHADER SPA TRANSITION ---------- */
 .portal-transition {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  pointer-events: none;
+  pointer-events: auto;
   display: grid;
   place-items: center;
   overflow: hidden;
-}
-
-.portal-transition.is-enter {
-  pointer-events: auto;
 }
 
 .portal-transition-canvas {
@@ -4344,90 +4340,66 @@
   display: block;
 }
 
-.portal-transition-hud {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 6px;
-  text-align: center;
-  padding: 16px 24px;
-  animation: portal-hud-in 260ms var(--ease-out) 90ms both;
-}
-
-.portal-hud-brand {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #ffffff;
-  text-shadow: 0 2px 24px rgba(0, 98, 227, 0.55);
-}
-
-.portal-transition.is-orange .portal-hud-brand {
-  text-shadow: 0 2px 24px rgba(255, 122, 26, 0.55);
-}
-
-.portal-hud-label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink-on-dark-muted);
-}
-
-@keyframes portal-hud-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Pure-CSS Fallback when WebGL is unavailable */
-.portal-transition.is-fallback.is-enter {
-  background: radial-gradient(circle at center, #08111d 0%, #060a10 70%);
-  animation: portal-fallback-enter 540ms var(--ease-out) forwards;
-}
-
-.portal-transition.is-fallback.is-exit {
-  background: radial-gradient(circle at center, #08111d 0%, #060a10 70%);
-  animation: portal-fallback-exit 500ms var(--ease-out) forwards;
+.portal-transition.is-fallback {
+  background: radial-gradient(circle at center, #081220 0%, #050a12 72%);
+  animation: portal-fallback-cycle 860ms var(--ease-in-out) forwards;
 }
 
 .portal-transition-ring {
   position: absolute;
-  width: 60vmin;
-  height: 74vmin;
+  width: 48vmin;
+  height: 68vmin;
   border-radius: 50%;
-  border: 6px solid var(--blue-glow);
+  border: 5px solid var(--blue-glow);
   box-shadow:
-    0 0 40px var(--blue-glow),
-    inset 0 0 36px var(--blue-glow);
+    0 0 42px var(--blue-glow),
+    inset 0 0 34px var(--blue-glow);
+  animation: portal-ring-pulse 860ms var(--ease-in-out) forwards;
 }
 
-.portal-transition.is-orange .portal-transition-ring {
+.portal-transition.is-to-home .portal-transition-ring {
   border-color: var(--orange-glow);
   box-shadow:
-    0 0 40px var(--orange-glow),
-    inset 0 0 36px var(--orange-glow);
+    0 0 42px var(--orange-glow),
+    inset 0 0 34px var(--orange-glow);
 }
 
-@keyframes portal-fallback-enter {
-  from {
-    clip-path: circle(0% at 50% 50%);
-  }
-  to {
-    clip-path: circle(130% at 50% 50%);
-  }
-}
-
-@keyframes portal-fallback-exit {
-  from {
-    opacity: 1;
-  }
-  to {
+@keyframes portal-fallback-cycle {
+  0% {
     opacity: 0;
+    clip-path: ellipse(0% 0% at 50% 50%);
+  }
+  46% {
+    opacity: 1;
+    clip-path: ellipse(120% 120% at 50% 50%);
+  }
+  54% {
+    opacity: 1;
+    clip-path: ellipse(120% 120% at 50% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(120% 120% at 50% 50%);
+  }
+}
+
+@keyframes portal-ring-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  58% {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
   }
 }
 

@@ -1,5 +1,4 @@
 import { useEffect } from "react"
-import { useSmoothScroll } from "./utils/useSmoothScroll"
 import Navigation from "./components/Navigation"
 import Hero from "./components/Hero"
 import Product from "./components/Product"
@@ -10,12 +9,8 @@ import Facilities from "./components/Facilities"
 import FAQ from "./components/FAQ"
 import CustomerCare from "./components/CustomerCare"
 import Footer from "./components/Footer"
-import FloatingChat from "./components/FloatingChat"
-import PortalTransition from "./components/PortalTransition"
 
 export default function App() {
-  useSmoothScroll()
-
   useEffect(() => {
     const target = decodeURIComponent(window.location.hash.slice(1))
     if (target && target !== "chat-atencion") {
@@ -37,8 +32,6 @@ export default function App() {
         <CustomerCare />
       </main>
       <Footer />
-      <FloatingChat />
-      <PortalTransition />
     </div>
   )
 }
