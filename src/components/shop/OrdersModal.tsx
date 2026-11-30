@@ -1,7 +1,10 @@
+import { useState } from "react"
 import TrackingQR from "./TrackingQR"
 import { formatPrice } from "../../data/catalog"
 import { trackingForOrder } from "../../data/order-tracking"
 import type { Order } from "../../store/commerce"
+import { useShop } from "../../store/ShopContext"
+import LineIcon from "../LineIcon"
 import FlightShip from "./FlightShip"
 
 const orbitStops = [24, 117, 210, 303, 396] as const
@@ -91,6 +94,23 @@ export default function OrdersModal({
   onReceipt: (order: Order) => void
   onTrack: (folio: string) => void
 }) {
+  const { notify } = useShop()
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  async function copyFolio(folio: string) {
+    try {
+      await navigator.clipboard.writeText(folio)
+      setCopiedId(folio)
+      notify(`Folio ${folio} copiado al portapapeles.`)
+      window.setTimeout(
+        () => setCopiedId((prev) => (prev === folio ? null : prev)),
+        2000,
+      )
+    } catch {
+      notify("No se pudo copiar automáticamente.")
+    }
+  }
+
   return (
     <section aria-label="Historial de pedidos" className="post-orders">
       {!orders.length ? (
@@ -114,7 +134,19 @@ export default function OrdersModal({
                 <div className="post-order-main">
                   <div className="post-order-head">
                     <div className="post-order-id-group">
-                      <strong className="mono post-folio">{order.id}</strong>
+                      <button
+                        type="button"
+                        className={`folio-copy-btn${copiedId === order.id ? " is-copied" : ""}`}
+                        onClick={() => copyFolio(order.id)}
+                        aria-label={`Copiar folio ${order.id}`}
+                        title="Copiar folio"
+                      >
+                        <strong className="mono post-folio">{order.id}</strong>
+                        <LineIcon
+                          name={copiedId === order.id ? "check" : "copy"}
+                          size={14}
+                        />
+                      </button>
                       <time dateTime={order.createdAt}>
                         {new Date(order.createdAt).toLocaleDateString("es-MX")}
                       </time>

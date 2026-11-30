@@ -58,6 +58,8 @@ test("el pedido estándar genera folio, comprobante y permite rastrear el mismo 
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
   const folio = (await page.locator(".launch-final strong").textContent())?.trim() ?? ""
   expect(folio).toMatch(/^AP-/)
+  await page.getByRole("button", { name: new RegExp(`Copiar folio ${folio}`) }).click()
+  await expect(page.locator(".launch-folio-copy")).toContainText("Copiado")
   await page.getByRole("button", { name: "Ver e imprimir comprobante" }).click()
   await expect(page.locator("dialog[open] .shop-receipt")).toContainText(folio)
   await page.locator("dialog[open] .shop-close").click()
@@ -172,5 +174,9 @@ test("áreas y cultura son interactivas, galería navega y soporte flotante regi
   expect(careFolio).toMatch(/^QJA-/)
   await page.getByRole("button", { name: "Consultar este folio" }).click()
   await expect(page.locator(".post-ticket-result")).toContainText(careFolio)
+  await page.locator("dialog[open] .shop-close").click()
+  await page.locator(".nav-catalog-link").click()
+  await page.waitForURL(/catalogo\.html/)
+  await expect(page.getByRole("heading", { name: /El futuro está en catálogo/ })).toBeVisible()
   expect(errors).toEqual([])
 })

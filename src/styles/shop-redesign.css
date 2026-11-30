@@ -759,24 +759,106 @@
 
 .launch-final {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
-.launch-final span {
+.launch-route-label {
   font-size: var(--text-sm);
   color: var(--ink-on-dark-muted);
+}
+
+.launch-folio-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line-dark-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink-on-dark);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.launch-folio-copy:hover {
+  border-color: var(--blue-glow);
+  background: rgba(56, 152, 255, 0.14);
+}
+
+.launch-folio-copy:active {
+  transform: scale(0.97);
+}
+
+.launch-folio-copy.is-copied {
+  border-color: var(--emerald-on-dark);
+  background: rgba(74, 222, 128, 0.14);
 }
 
 .launch-final strong {
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.02em;
   color: var(--ink-on-dark);
   font-variant-numeric: tabular-nums;
+}
+
+.launch-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-on-dark);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.launch-folio-copy.is-copied .launch-copy-pill {
+  background: rgba(74, 222, 128, 0.2);
+  color: var(--emerald-on-dark);
+}
+
+.folio-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px 3px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.folio-copy-btn:hover {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+
+.folio-copy-btn:active {
+  transform: scale(0.97);
+}
+
+.folio-copy-btn.is-copied {
+  color: var(--emerald);
+  border-color: rgba(14, 124, 90, 0.35);
+  background: rgba(14, 124, 90, 0.08);
 }
 
 .shop-success {

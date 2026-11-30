@@ -1,6 +1,28 @@
+import { useEffect, useState } from "react"
 import type { Order } from "../../store/commerce"
+import { useShop } from "../../store/ShopContext"
+import { playSound } from "../../utils/sound"
+import LineIcon from "../LineIcon"
+
+async function copyText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const textarea = document.createElement("textarea")
+  textarea.value = text
+  textarea.setAttribute("readonly", "")
+  textarea.style.position = "fixed"
+  textarea.style.opacity = "0"
+  document.body.appendChild(textarea)
+  textarea.select()
+  document.execCommand("copy")
+  textarea.remove()
+}
 
 export default function OrderLaunchStage({ order }: { order: Order }) {
+  const { notify } = useShop()
+  const [copied, setCopied] = useState(false)
   const orbital =
     order.shippingMethod === "standard" || order.shippingMethod === "express"
   const pickup = order.shippingMethod === "pickup"
@@ -10,6 +32,23 @@ export default function OrderLaunchStage({ order }: { order: Order }) {
     : orbital
       ? "Envío programado"
       : "Traslado · Sector C"
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2200)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  async function handleCopy() {
+    try {
+      await copyText(order.id)
+      setCopied(true)
+      playSound("valid")
+      notify(`Folio ${order.id} copiado al portapapeles.`)
+    } catch {
+      notify("No se pudo copiar automáticamente. Selecciona el folio.")
+    }
+  }
 
   return (
     <div
@@ -26,8 +65,20 @@ export default function OrderLaunchStage({ order }: { order: Order }) {
         <div className="launch-route-fill" />
       </div>
       <div className="launch-final">
-        <span>{routeLabel}</span>
-        <strong>{order.id}</strong>
+        <span className="launch-route-label">{routeLabel}</span>
+        <button
+          type="button"
+          className={`launch-folio-copy${copied ? " is-copied" : ""}`}
+          onClick={handleCopy}
+          aria-label={`Copiar folio ${order.id}`}
+          title="Clic para copiar el folio"
+        >
+          <strong>{order.id}</strong>
+          <span className="launch-copy-pill">
+            <LineIcon name={copied ? "check" : "copy"} size={15} />
+            <span>{copied ? "Copiado" : "Copiar"}</span>
+          </span>
+        </button>
       </div>
     </div>
   )

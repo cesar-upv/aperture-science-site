@@ -11,6 +11,7 @@ import FAQ from "./components/FAQ"
 import CustomerCare from "./components/CustomerCare"
 import Footer from "./components/Footer"
 import FloatingChat from "./components/FloatingChat"
+import PortalTransition from "./components/PortalTransition"
 
 export default function App() {
   useSmoothScroll()
@@ -37,6 +38,7 @@ export default function App() {
       </main>
       <Footer />
       <FloatingChat />
+      <PortalTransition />
     </div>
   )
 }

@@ -8,6 +8,7 @@ import ProductCard from "./components/ProductCard"
 import ProductDialog from "./components/ProductDialog"
 import CatalogOffers from "./components/CatalogOffers"
 import FloatingChat from "./components/FloatingChat"
+import PortalTransition from "./components/PortalTransition"
 import { ShopProvider } from "./store/ShopProvider"
 import { useShop } from "./store/ShopContext"
 import ShopUI from "./components/shop/ShopUI"
@@ -324,6 +325,7 @@ function CatalogPage() {
         onClose={() => setSelected(null)}
       />
       <FloatingChat />
+      <PortalTransition />
     </>
   )
 }
