@@ -4,6 +4,7 @@ import { formatPrice } from "../../data/catalog"
 import { trackingForOrder } from "../../data/order-tracking"
 import type { Order } from "../../store/commerce"
 import { useShop } from "../../store/ShopContext"
+import { applyTrackingStepOverride } from "../../store/tracking-overrides"
 import LineIcon from "../LineIcon"
 import FlightShip from "./FlightShip"
 
@@ -94,7 +95,7 @@ export default function OrdersModal({
   onReceipt: (order: Order) => void
   onTrack: (folio: string) => void
 }) {
-  const { notify } = useShop()
+  const { notify, stepOverrides } = useShop()
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   async function copyFolio(folio: string) {
@@ -124,7 +125,10 @@ export default function OrdersModal({
       ) : (
         <ul className="post-order-list">
           {[...orders].reverse().map((order, idx) => {
-            const tracking = trackingForOrder(order)
+            const tracking = applyTrackingStepOverride(
+              trackingForOrder(order),
+              stepOverrides[order.id],
+            )
             return (
               <li
                 key={order.id}

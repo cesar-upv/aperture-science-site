@@ -12,6 +12,7 @@ type ShopContextValue = {
   add: (id: string, quantity?: number) => boolean; quantity: (id: string, amount: number) => void; clear: () => void;
   applyCoupon: (code: string) => boolean; checkout: (customer: Customer, shipping: ShippingMethod, payment: PaymentMethod) => Order | null;
   support: SupportView; openSupport: (panel: SupportPanel, folio?: string) => void; closeSupport: () => void;
+  stepOverrides: Record<string, number>; setOrderStep: (folio: string, step: number) => void; clearOrderStep: (folio: string) => void;
 }
 
 // Keep context identity stable when React refreshes the provider during local development.

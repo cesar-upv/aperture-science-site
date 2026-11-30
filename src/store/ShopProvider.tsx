@@ -4,6 +4,12 @@ import { createOrder, emptyShop, MAX_QUANTITY, normalizeCoupon, parseShop, produ
 import { folioFromSearch } from "../utils/tracking-url"
 import { playSound } from "../utils/sound"
 import { ShopContext, type ShopToastData, type SupportView } from "./ShopContext"
+import {
+  parseStepOverrides,
+  readStepOverrides,
+  TRACKING_STEPS_KEY,
+  writeStepOverrides,
+} from "./tracking-overrides"
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ShopState>(() => { try { return parseShop(localStorage.getItem(STORAGE_KEY)) } catch { return emptyShop() } })
@@ -15,7 +21,24 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ShopToastData | null>(null)
   const [toastPaused, setToastPaused] = useState(false)
   const [modalCount, setModalCount] = useState(0)
+  const [stepOverrides, setStepOverrides] = useState<Record<string, number>>(readStepOverrides)
   const toastSequence = useRef(0)
+  const setOrderStep = useCallback((folio: string, step: number) => {
+    setStepOverrides((prev) => {
+      const next = { ...prev, [folio]: step }
+      writeStepOverrides(next)
+      return next
+    })
+  }, [])
+  const clearOrderStep = useCallback((folio: string) => {
+    setStepOverrides((prev) => {
+      if (!(folio in prev)) return prev
+      const next = { ...prev }
+      delete next[folio]
+      writeStepOverrides(next)
+      return next
+    })
+  }, [])
   const notify = useCallback((text: string, action?: "cart") => {
     setToastPaused(false)
     setToast({ id: ++toastSequence.current, text, action })
@@ -28,7 +51,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [storageError, setStorageError] = useState("")
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) setState(parseShop(event.key === null ? null : event.newValue))
+      if (event.storageArea !== localStorage) return
+      if (event.key === STORAGE_KEY || event.key === null) setState(parseShop(event.key === null ? null : event.newValue))
+      if (event.key === TRACKING_STEPS_KEY || event.key === null) setStepOverrides(parseStepOverrides(event.key === null ? null : event.newValue))
     }
     window.addEventListener("storage", onStorage)
     return () => window.removeEventListener("storage", onStorage)
@@ -95,6 +120,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }
   return <ShopContext.Provider value={{ state, count: state.cart.reduce((sum, line) => sum + line.quantity, 0), cartOpen, setCartOpen: (open) => { setCartOpen(open); if (open) setToast(current => current?.action === "cart" ? null : current) }, toast, notify, dismissToast, setToastPaused, modalOpen: modalCount > 0, registerModal, storageError, add, applyCoupon, checkout,
     support, openSupport: (panel, folio = "") => { setCartOpen(false); setSupport({ panel, folio }) }, closeSupport: () => setSupport(null),
+    stepOverrides, setOrderStep, clearOrderStep,
     quantity: (id, amount) => { update(latest => ({ ...latest, cart: setQuantity(latest.cart, id, amount) })) },
     clear: () => { update(latest => ({ ...latest, cart: [], coupon: "" })) },
   }}>{children}</ShopContext.Provider>

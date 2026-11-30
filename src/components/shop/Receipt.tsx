@@ -1,10 +1,13 @@
 import { createPortal } from "react-dom"
 import { formatPrice } from "../../data/catalog"
+import { trackingForOrder } from "../../data/order-tracking"
 import {
   shippingLabels,
   type Order,
   type PaymentMethod,
 } from "../../store/commerce"
+import { useShop } from "../../store/ShopContext"
+import { applyTrackingStepOverride } from "../../store/tracking-overrides"
 import ShopDialog from "./ShopDialog"
 import TrackingQR from "./TrackingQR"
 import OrderSummary from "./OrderSummary"
@@ -15,7 +18,20 @@ const displayPaymentLabels: Record<PaymentMethod, string> = {
   corporate: "Crédito Corporativo Aperture",
 }
 
-function ReceiptContent({ order }: { order: Order }) {
+function ReceiptContent({
+  order,
+  overrideStep,
+}: {
+  order: Order
+  overrideStep?: number
+}) {
+  const tracking = applyTrackingStepOverride(
+    trackingForOrder(order),
+    overrideStep,
+  )
+  const statusLabel = tracking.steps[tracking.currentStep]
+  const stampLabel = tracking.status === "delivered" ? "ENTREGADO" : "APROBADO"
+
   return (
     <article className="shop-receipt">
       <header className="receipt-header">
@@ -24,7 +40,7 @@ function ReceiptContent({ order }: { order: Order }) {
           <h3>Comprobante de pedido</h3>
         </div>
         <span className="receipt-stamp mono" aria-hidden="true">
-          APROBADO
+          {stampLabel}
         </span>
       </header>
       <p>
@@ -69,6 +85,8 @@ function ReceiptContent({ order }: { order: Order }) {
       </div>
       <OrderSummary totals={order.totals} />
       <p>
+        <strong>Estado actual:</strong> {statusLabel}
+        <br />
         <strong>Entrega:</strong> {shippingLabels[order.shippingMethod]}
         <br />
         <strong>Pago:</strong> {displayPaymentLabels[order.paymentMethod]}
@@ -103,6 +121,9 @@ export default function Receipt({
   order: Order
   onClose: () => void
 }) {
+  const { stepOverrides } = useShop()
+  const overrideStep = stepOverrides[order.id]
+
   return (
     <>
       <ShopDialog
@@ -112,7 +133,7 @@ export default function Receipt({
         titleId="shop-receipt-title"
       >
         <div className="shop-content receipt-unroll">
-          <ReceiptContent order={order} />
+          <ReceiptContent order={order} overrideStep={overrideStep} />
           <button
             type="button"
             className="button button-blue shop-primary shop-print-button"
@@ -124,7 +145,7 @@ export default function Receipt({
       </ShopDialog>
       {createPortal(
         <div className="shop-print-root">
-          <ReceiptContent order={order} />
+          <ReceiptContent order={order} overrideStep={overrideStep} />
         </div>,
         document.body,
       )}
