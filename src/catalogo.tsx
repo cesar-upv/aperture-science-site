@@ -221,39 +221,32 @@ function CatalogPage() {
                   </div>
                   <div className="catalog-solutions-body">
                     <span className="catalog-solutions-eyebrow">
-                      Proyectos especiales y volumen corporativo
+                      Proyectos corporativos
                     </span>
                     <h3 id="custom-title">
                       ¿Necesitas una solución a la medida?
                     </h3>
                     <p>
-                      Diseñamos paquetes para laboratorios, centros de
-                      investigación y empresas con instalación en sitio,
-                      capacitación técnica y precios preferenciales desde cinco
-                      unidades.
+                      Armamos paquetes con instalación en sitio, capacitación y
+                      precio preferencial desde cinco unidades.
                     </p>
-                    <ul className="catalog-solutions-list">
-                      <li>Instalación y calibración en sitio por especialistas</li>
-                      <li>Capacitación certificada para equipos operativos</li>
-                      <li>Cotización corporativa desde cinco unidades</li>
-                    </ul>
                     <div className="catalog-solutions-actions">
                       <a
-                        className="button button-orange"
+                        className="button button-orange button-small"
                         href={`mailto:${contactEmail}?subject=${encodeURIComponent("Proyecto a la medida")}`}
                       >
                         Solicitar propuesta <Arrow diagonal />
                       </a>
                       <button
                         type="button"
-                        className="button button-dark-outline"
+                        className="button button-dark-outline button-small"
                         onClick={() =>
                           window.dispatchEvent(
                             new CustomEvent("aperture:open-chat"),
                           )
                         }
                       >
-                        Hablar con un asesor <LineIcon name="chat" size={16} />
+                        Hablar con asesor <LineIcon name="chat" size={15} />
                       </button>
                     </div>
                   </div>

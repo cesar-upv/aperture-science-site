@@ -3,7 +3,7 @@ import { createOrder, emptyShop, MAX_QUANTITY, normalizeCoupon, parseShop, produ
 
 import { folioFromSearch } from "../utils/tracking-url"
 import { playSound } from "../utils/sound"
-import { ShopContext, type SupportView } from "./ShopContext"
+import { ShopContext, type ShopToastData, type SupportView } from "./ShopContext"
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ShopState>(() => { try { return parseShop(localStorage.getItem(STORAGE_KEY)) } catch { return emptyShop() } })
@@ -12,9 +12,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     const folio = folioFromSearch(window.location.search)
     return folio ? { panel: "tracking", folio } : null
   })
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
+  const [toast, setToast] = useState<ShopToastData | null>(null)
+  const [toastPaused, setToastPaused] = useState(false)
   const toastSequence = useRef(0)
-  const notify = useCallback((text: string) => setToast({ id: ++toastSequence.current, text }), [])
+  const notify = useCallback((text: string, action?: "cart") => {
+    setToastPaused(false)
+    setToast({ id: ++toastSequence.current, text, action })
+  }, [])
+  const dismissToast = useCallback(() => setToast(null), [])
   const [storageError, setStorageError] = useState("")
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -24,10 +29,21 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage)
   }, [])
   useEffect(() => {
-    if (!toast) return
-    const timeout = window.setTimeout(() => setToast(null), 3500)
-    return () => clearTimeout(timeout)
-  }, [toast])
+    if (!toast || toastPaused) return
+    let timeout: number | undefined
+    const schedule = () => {
+      clearTimeout(timeout)
+      if (document.visibilityState === "visible") {
+        timeout = window.setTimeout(() => setToast(null), 3800)
+      }
+    }
+    schedule()
+    document.addEventListener("visibilitychange", schedule)
+    return () => {
+      clearTimeout(timeout)
+      document.removeEventListener("visibilitychange", schedule)
+    }
+  }, [toast, toastPaused])
 
   // Save before updating the UI: a failed write must never clear a cart or confirm an order.
   function update(change: (latest: ShopState) => ShopState) {
@@ -50,7 +66,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       return { ...latest, cart: setQuantity(latest.cart, id, previous + amount) }
     })
     playSound(ok ? "teleport" : "error")
-    if (ok) notify(`${productById(id)!.name} agregado al carrito.`)
+    if (ok) notify(`${productById(id)!.name} agregado al carrito.`, "cart")
     return ok
   }
   function applyCoupon(code: string) {
@@ -72,7 +88,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     playSound(ok ? "valid" : "error")
     return ok ? order : null
   }
-  return <ShopContext.Provider value={{ state, count: state.cart.reduce((sum, line) => sum + line.quantity, 0), cartOpen, setCartOpen, toast, notify, storageError, add, applyCoupon, checkout,
+  return <ShopContext.Provider value={{ state, count: state.cart.reduce((sum, line) => sum + line.quantity, 0), cartOpen, setCartOpen: (open) => { setCartOpen(open); if (open) setToast(current => current?.action === "cart" ? null : current) }, toast, notify, dismissToast, setToastPaused, storageError, add, applyCoupon, checkout,
     support, openSupport: (panel, folio = "") => { setCartOpen(false); setSupport({ panel, folio }) }, closeSupport: () => setSupport(null),
     quantity: (id, amount) => { update(latest => ({ ...latest, cart: setQuantity(latest.cart, id, amount) })) },
     clear: () => { update(latest => ({ ...latest, cart: [], coupon: "" })) },

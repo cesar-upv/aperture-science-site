@@ -55,7 +55,7 @@ export default function DeliveryFlightMap({
     >
       <div className="flight-head">
         <strong className="tabular">
-          Progreso: {progress}% · {result.steps[currentStep]}
+          Avance de ruta · {progress}%
         </strong>
         <div className="flight-head-actions">
           {inspected !== null && (

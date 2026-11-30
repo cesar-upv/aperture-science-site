@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { dismissDialog } from "../utils/dialog-motion"
 import chamber from "../assets/test-chamber.webp"
 import architecture from "../assets/architecture.webp"
 import repulsion from "../assets/repulsion.webp"
@@ -47,6 +48,8 @@ export default function Facilities() {
     if (selected === null) return
     setSelected((selected + delta + facilities.length) % facilities.length)
   }
+
+  const dismiss = () => dismissDialog(dialog.current, () => setSelected(null))
 
   return (
     <section
@@ -97,11 +100,11 @@ export default function Facilities() {
           className="image-dialog"
           onCancel={(event) => {
             event.preventDefault()
-            setSelected(null)
+            dismiss()
           }}
           onClose={() => setSelected(null)}
           onClick={(event) => {
-            if (event.target === dialog.current) setSelected(null)
+            if (event.target === dialog.current) dismiss()
           }}
           onKeyDown={(event) => {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
@@ -115,7 +118,7 @@ export default function Facilities() {
               <button
                 type="button"
                 className="dialog-close"
-                onClick={() => setSelected(null)}
+                onClick={dismiss}
                 aria-label="Cerrar imagen"
               >
                 ×

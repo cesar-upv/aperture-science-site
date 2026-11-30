@@ -90,11 +90,10 @@ export default function FeedbackForm() {
           <span className="care-hint">{sent.summary}</span>
         </div>
         <p>
-          Tu solicitud quedó registrada en este navegador. Conserva el folio
-          para consultar su seguimiento local. Si deseas preparar un correo,
-          puedes hacerlo de forma opcional.
+          Tu solicitud quedó registrada. Conserva el folio para consultar su
+          avance desde nuestro portal de postventa. Si deseas preparar un correo
+          adicional, puedes hacerlo de forma opcional.
         </p>
-        <CareLocalNotice />
         <button
           type="button"
           className="button button-blue button-small"
@@ -267,8 +266,7 @@ export default function FeedbackForm() {
           Enviar solicitud <LineIcon name="send" size={18} />
         </button>
         <p>
-          Guardaremos tu solicitud y generaremos un folio local, sin abrir tu
-          correo.
+          Generaremos tu folio de seguimiento al instante para consulta directa.
         </p>
       </div>
 

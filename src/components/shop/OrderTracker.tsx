@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react"
 import DeliveryFlightMap from "./DeliveryFlightMap"
-import { demoGuides, findTracking } from "../../data/order-tracking"
+import { findTracking } from "../../data/order-tracking"
+import { findCareTicket } from "../../data/care-tickets"
+import { requestTypes } from "../../data/customer-care"
+import { useCareTickets } from "../../store/useCareTickets"
 import { shippingLabels, type Order } from "../../store/commerce"
 
-const date = (value: string) =>
+const formatDate = (value: string) =>
   new Date(value).toLocaleString("es-MX", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -16,6 +19,7 @@ export default function OrderTracker({
   orders: Order[]
   initialFolio?: string
 }) {
+  const { tickets } = useCareTickets()
   const [input, setInput] = useState(initialFolio)
   const [searched, setSearched] = useState(initialFolio)
   const [attempted, setAttempted] = useState(!!initialFolio)
@@ -26,11 +30,27 @@ export default function OrderTracker({
     return () => clearInterval(timer)
   }, [])
 
-  const result = findTracking(searched, orders, now)
+  const orderResult = searched ? findTracking(searched, orders, now) : null
+  const ticketResult =
+    !orderResult && searched ? findCareTicket(searched, tickets, now) : null
+
+  const recentFolios = [
+    ...[...orders].reverse().slice(0, 3).map((order) => ({
+      folio: order.id,
+      kind: "Pedido",
+    })),
+    ...[...tickets].reverse().slice(0, 3).map((ticket) => ({
+      folio: ticket.folio,
+      kind:
+        requestTypes.find((type) => type.id === ticket.type)?.label ??
+        "Atención",
+    })),
+  ].slice(0, 4)
 
   function lookup(folio: string) {
-    setInput(folio)
-    setSearched(folio)
+    const clean = folio.trim().toUpperCase()
+    setInput(clean)
+    setSearched(clean)
     setAttempted(true)
     setNow(new Date())
   }
@@ -40,85 +60,111 @@ export default function OrderTracker({
     lookup(input)
   }
 
-  return (
-    <section className="post-tracker" aria-label="Rastreador de pedidos">
-      <div className="post-tracker-toolbar">
-        <form className="post-lookup" onSubmit={submit}>
-          <label htmlFor="order-tracking-folio">Folio de pedido o guía</label>
-          <div>
-            <input
-              id="order-tracking-folio"
-              required
-              maxLength={80}
-              placeholder="AP-…"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              autoCapitalize="characters"
-            />
-            <button type="submit" className="button button-blue button-small">
-              Rastrear
-            </button>
-          </div>
-        </form>
+  const orderStatusLabel = orderResult
+    ? orderResult.status === "delayed"
+      ? "Retraso por calibración"
+      : orderResult.steps[orderResult.currentStep]
+    : ""
 
-        <div className="post-demos-wrap">
-          <span className="post-demos-label">Guías de referencia</span>
-          <div className="post-demos" role="group" aria-label="Guías de ejemplo">
-            {demoGuides.map((guide) => (
-              <button
-                key={guide.folio}
-                type="button"
-                className="post-chip"
-                aria-pressed={result?.folio === guide.folio}
-                onClick={() => lookup(guide.folio)}
-              >
-                {guide.label}
-                <small>{guide.folio}</small>
-              </button>
-            ))}
+  const liveSummary = attempted
+    ? orderResult
+      ? `${orderResult.folio}: ${orderStatusLabel}`
+      : ticketResult
+        ? `${ticketResult.folio}: ${ticketResult.status}`
+        : "No encontramos un registro con ese folio."
+    : ""
+
+  return (
+    <section className="post-tracker" aria-label="Seguimiento por folio">
+      <form className="post-lookup post-lookup-unified" onSubmit={submit}>
+        <label htmlFor="order-tracking-folio">
+          Folio de pedido o atención
+        </label>
+        <div>
+          <input
+            id="order-tracking-folio"
+            required
+            maxLength={80}
+            placeholder="Ingresa tu folio (AP-…, QJA-…, REC-… o SUG-…)"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            autoCapitalize="characters"
+          />
+          <button type="submit" className="button button-blue button-small">
+            Consultar
+          </button>
+        </div>
+      </form>
+
+      {recentFolios.length > 0 && (
+        <div className="post-recent-bar">
+          <span className="post-recent-label">Tus folios recientes</span>
+          <div className="post-recent-chips" role="group" aria-label="Folios recientes">
+            {recentFolios.map((item) => {
+              const active =
+                orderResult?.folio === item.folio ||
+                ticketResult?.folio === item.folio
+              return (
+                <button
+                  key={item.folio}
+                  type="button"
+                  className="post-chip"
+                  aria-pressed={active}
+                  onClick={() => lookup(item.folio)}
+                >
+                  <span>{item.folio}</span>
+                  <small>{item.kind}</small>
+                </button>
+              )
+            })}
           </div>
         </div>
-      </div>
+      )}
 
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="post-result-status"
-      >
-        {attempted
-          ? result
-            ? `${result.folio}: ${result.status === "delayed" ? "Retraso por calibración" : result.steps[result.currentStep]}`
-            : "No encontramos ese folio. Verifica el código ingresado o prueba una guía de referencia."
-          : ""}
-      </div>
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveSummary}
+      </span>
 
-      {result && (
+      {attempted && !orderResult && !ticketResult && (
+        <p className="post-lookup-empty" role="alert">
+          No encontramos un registro con ese folio. Verifica el código e
+          inténtalo nuevamente.
+        </p>
+      )}
+
+      {!attempted && recentFolios.length === 0 && (
+        <div className="post-lookup-hint">
+          <p>
+            Escribe el código de tu comprobante de compra o solicitud de
+            atención para ver su estado, fechas estimadas y bitácora.
+          </p>
+        </div>
+      )}
+
+      {orderResult && (
         <div className="post-tracking-result post-tracking-grid">
           <div className="post-tracking-main">
             <div className="post-tracking-head-row">
-              <p className="post-folio">{result.folio}</p>
-              <span className="post-state">
-                {result.status === "delayed"
-                  ? "Retraso por calibración"
-                  : result.steps[result.currentStep]}
+              <p className="post-folio">{orderResult.folio}</p>
+              <span className={`post-state is-${orderResult.status}`}>
+                {orderStatusLabel}
               </span>
             </div>
 
-            {result.status === "delayed" && (
+            {orderResult.status === "delayed" && (
               <p className="post-delay">
                 Calibración adicional en curso. La salida se reprogramó para
                 validar el emisor; consulta la nueva fecha estimada.
               </p>
             )}
 
-            <DeliveryFlightMap key={result.folio} result={result} />
+            <DeliveryFlightMap key={orderResult.folio} result={orderResult} />
 
             <div className="tracking-progress" aria-hidden="true">
               <i
-                key={result.folio}
+                key={orderResult.folio}
                 style={{
-                  transform: `scaleX(${result.currentStep / (result.steps.length - 1)})`,
+                  transform: `scaleX(${orderResult.currentStep / (orderResult.steps.length - 1)})`,
                 }}
               />
             </div>
@@ -126,19 +172,19 @@ export default function OrderTracker({
             <dl className="post-tracking-meta">
               <div>
                 <dt>
-                  {result.status === "delivered"
+                  {orderResult.status === "delivered"
                     ? "Finalización registrada"
-                    : result.method === "pickup"
+                    : orderResult.method === "pickup"
                       ? "Recolección estimada"
-                      : result.method === "onsite"
+                      : orderResult.method === "onsite"
                         ? "Servicio estimado"
                         : "Entrega estimada"}
                 </dt>
-                <dd>{date(result.estimatedAt)}</dd>
+                <dd>{formatDate(orderResult.estimatedAt)}</dd>
               </div>
               <div>
                 <dt>Modalidad</dt>
-                <dd>{shippingLabels[result.method]}</dd>
+                <dd>{shippingLabels[orderResult.method]}</dd>
               </div>
             </dl>
           </div>
@@ -146,29 +192,34 @@ export default function OrderTracker({
           <div className="post-tracking-side">
             <h3 className="post-subtitle">Etapas del pedido</h3>
             <ol className="post-timeline" aria-label="Etapas del pedido">
-              {result.steps.map((step, index) => (
+              {orderResult.steps.map((step, index) => (
                 <li
                   key={step}
                   data-state={
-                    index < result.currentStep || result.status === "delivered"
+                    index < orderResult.currentStep ||
+                    orderResult.status === "delivered"
                       ? "complete"
-                      : index === result.currentStep
+                      : index === orderResult.currentStep
                         ? "current"
                         : "pending"
                   }
-                  aria-current={index === result.currentStep ? "step" : undefined}
+                  aria-current={
+                    index === orderResult.currentStep ? "step" : undefined
+                  }
                 >
                   <span className="post-step-marker" aria-hidden="true">
-                    {index < result.currentStep || result.status === "delivered"
+                    {index < orderResult.currentStep ||
+                    orderResult.status === "delivered"
                       ? "✓"
                       : index + 1}
                   </span>
                   <span>
                     {step}
                     <small>
-                      {index < result.currentStep || result.status === "delivered"
+                      {index < orderResult.currentStep ||
+                      orderResult.status === "delivered"
                         ? "Completado"
-                        : index === result.currentStep
+                        : index === orderResult.currentStep
                           ? "Etapa actual"
                           : "Pendiente"}
                     </small>
@@ -179,9 +230,9 @@ export default function OrderTracker({
 
             <h3 className="post-subtitle">Bitácora de movimientos</h3>
             <ol className="post-event-log">
-              {result.events.map((event, index) => (
+              {orderResult.events.map((event, index) => (
                 <li key={`${event.at}-${index}`}>
-                  <time dateTime={event.at}>{date(event.at)}</time>
+                  <time dateTime={event.at}>{formatDate(event.at)}</time>
                   <strong>{event.title}</strong>
                   <p>{event.detail}</p>
                 </li>
@@ -189,6 +240,32 @@ export default function OrderTracker({
             </ol>
           </div>
         </div>
+      )}
+
+      {ticketResult && (
+        <article className="post-ticket-result">
+          <div className="post-tracking-head-row">
+            <p className="post-folio">{ticketResult.folio}</p>
+            <span className="post-state">{ticketResult.status}</span>
+          </div>
+          <p className="post-ticket-meta">
+            {requestTypes.find((type) => type.id === ticketResult.type)!.label}{" "}
+            · {ticketResult.product || "Atención general"} · Registro:{" "}
+            <time dateTime={ticketResult.createdAt}>
+              {formatDate(ticketResult.createdAt)}
+            </time>
+          </p>
+          {ticketResult.order && (
+            <p className="post-ticket-order">
+              Pedido relacionado: <strong>{ticketResult.order}</strong>
+            </p>
+          )}
+          <blockquote>{ticketResult.message}</blockquote>
+          <div className="post-ticket-reply">
+            <h4>Respuesta del equipo</h4>
+            <p>{ticketResult.response}</p>
+          </div>
+        </article>
       )}
     </section>
   )

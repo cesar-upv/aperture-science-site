@@ -6,50 +6,159 @@ import FlightShip from "./FlightShip"
 
 const orbitStops = [24, 117, 210, 303, 396] as const
 
-function OrderProgressTrack({ method, step, status }: { method: Order["shippingMethod"]; step: number; status: "normal" | "delayed" | "delivered" }) {
+function OrderProgressTrack({
+  method,
+  step,
+  status,
+}: {
+  method: Order["shippingMethod"]
+  step: number
+  status: "normal" | "delayed" | "delivered"
+}) {
   const x = orbitStops[Math.min(4, Math.max(0, step))]
-  const color = status === "delayed" ? "#ff9f5d" : status === "delivered" ? "#1d9c8e" : "#1586c4"
-  return <svg className="order-orbit" data-method={method} data-status={status} viewBox="0 0 420 34" aria-hidden="true">
-    <path d="M24 17H396" stroke="#a6beca" strokeWidth="1.6" strokeDasharray="4 4" fill="none" />
-    <path d={`M24 17H${x}`} stroke={color} strokeWidth="2.6" fill="none" />
-    {orbitStops.map((cx, index) => (
-      <circle
-        key={cx}
-        cx={cx}
-        cy="17"
-        r={index === step ? 5 : 3.2}
-        fill={index <= step ? color : "#eef4f7"}
-        stroke={index <= step ? color : "#7d9aaa"}
-        strokeWidth="1.4"
+  const color =
+    status === "delayed"
+      ? "#ff9f5d"
+      : status === "delivered"
+        ? "#1d9c8e"
+        : "#1586c4"
+  return (
+    <svg
+      className="order-orbit"
+      data-method={method}
+      data-status={status}
+      viewBox="0 0 420 34"
+      aria-hidden="true"
+    >
+      <path
+        d="M24 17H396"
+        stroke="#a6beca"
+        strokeWidth="1.6"
+        strokeDasharray="4 4"
+        fill="none"
       />
-    ))}
-    <g transform={`translate(${x} 17)`}>
-      {method === "pickup" ? (
-        <g transform="translate(-8 -6)">
-          <rect width="16" height="12" rx="2" fill="#234358" stroke="#7fd8f5" strokeWidth="1.1" />
-          <path d="M4 1v10m8-10v10" stroke="#ffab63" strokeWidth="1.5" />
-        </g>
-      ) : method === "onsite" ? (
-        <g transform="scale(.62)">
-          <path d="M-16-5H14L20 0 14 5H-16L-22 0Z" fill="#234358" stroke="#6dd8ff" strokeWidth="1.4" />
-          <circle cx="-4" cy="0" r="3" fill="#82eeff" />
-        </g>
-      ) : (
-        <g transform="scale(.46)" style={{ color }}>
-          <FlightShip engines={step < 4} />
-        </g>
-      )}
-    </g>
-  </svg>
+      <path d={`M24 17H${x}`} stroke={color} strokeWidth="2.6" fill="none" />
+      {orbitStops.map((cx, index) => (
+        <circle
+          key={cx}
+          cx={cx}
+          cy={17}
+          r={index === step ? 5 : 3.2}
+          fill={index <= step ? color : "#eef4f7"}
+          stroke={index <= step ? color : "#7d9aaa"}
+          strokeWidth="1.4"
+        />
+      ))}
+      <g transform={`translate(${x} 17)`}>
+        {method === "pickup" ? (
+          <g transform="translate(-8 -6)">
+            <rect
+              width="16"
+              height="12"
+              rx="2"
+              fill="#234358"
+              stroke="#7fd8f5"
+              strokeWidth="1.1"
+            />
+            <path d="M4 1v10m8-10v10" stroke="#ffab63" strokeWidth="1.5" />
+          </g>
+        ) : method === "onsite" ? (
+          <g transform="scale(.62)">
+            <path
+              d="M-16-5H14L20 0 14 5H-16L-22 0Z"
+              fill="#234358"
+              stroke="#6dd8ff"
+              strokeWidth="1.4"
+            />
+            <circle cx="-4" cy="0" r="3" fill="#82eeff" />
+          </g>
+        ) : (
+          <g transform="scale(.46)" style={{ color }}>
+            <FlightShip engines={step < 4} />
+          </g>
+        )}
+      </g>
+    </svg>
+  )
 }
 
-export default function OrdersModal({ orders, onReceipt, onTrack }: { orders: Order[]; onReceipt: (order: Order) => void; onTrack: (folio: string) => void }) {
-  return <section aria-label="Historial de pedidos" className="post-orders">
-    <p className="shop-notice">Pedidos de prueba guardados en este navegador. No se realizaron cobros ni envíos reales.</p>
-    {!orders.length ? <div className="shop-empty"><h3>Aún no tienes pedidos guardados.</h3><p>Completa una compra de prueba desde el catálogo o explora las guías de ejemplo del rastreador.</p></div> : <ul className="post-order-list">{[...orders].reverse().map(order => {
-      const tracking = trackingForOrder(order)
-      return <li key={order.id} style={{ animationDelay: `${Math.min(8, orders.length - 1 - orders.indexOf(order)) * 60}ms` }}><div className="post-order-head"><strong className="mono post-folio">{order.id}</strong><time dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleDateString("es-MX")}</time></div><p>{order.lines.map(line => `${line.quantity} × ${line.name}`).join(" · ")}</p><div className="post-order-head"><strong>{formatPrice(order.totals.total)}</strong><span className="post-state">{tracking.steps[tracking.currentStep]}</span></div><OrderProgressTrack method={order.shippingMethod} step={tracking.currentStep} status={tracking.status} /><div className="post-actions"><button type="button" className="shop-secondary" aria-label={`Ver comprobante de ${order.id}`} onClick={() => onReceipt(order)}>Ver / imprimir comprobante</button><button type="button" className="shop-text-button" aria-label={`Rastrear ${order.id}`} onClick={() => onTrack(order.id)}>Rastrear pedido</button></div><details className="order-qr-details"><summary>Código QR de rastreo</summary><TrackingQR folio={order.id} /></details></li>
-    })}</ul>}
-    <button type="button" className="shop-text-button" onClick={() => onTrack("")}>Abrir rastreador y guías de ejemplo</button>
-  </section>
+export default function OrdersModal({
+  orders,
+  onReceipt,
+  onTrack,
+}: {
+  orders: Order[]
+  onReceipt: (order: Order) => void
+  onTrack: (folio: string) => void
+}) {
+  return (
+    <section aria-label="Historial de pedidos" className="post-orders">
+      {!orders.length ? (
+        <div className="shop-empty">
+          <h3>Aún no tienes pedidos registrados.</h3>
+          <p>
+            Explora el catálogo para realizar tu primera compra o consulta un
+            folio directamente desde Seguimiento.
+          </p>
+        </div>
+      ) : (
+        <ul className="post-order-list">
+          {[...orders].reverse().map((order, idx) => {
+            const tracking = trackingForOrder(order)
+            return (
+              <li
+                key={order.id}
+                style={{ animationDelay: `${Math.min(6, idx) * 45}ms` }}
+              >
+                <div className="post-order-head">
+                  <strong className="mono post-folio">{order.id}</strong>
+                  <time dateTime={order.createdAt}>
+                    {new Date(order.createdAt).toLocaleDateString("es-MX")}
+                  </time>
+                </div>
+                <p>
+                  {order.lines
+                    .map((line) => `${line.quantity} × ${line.name}`)
+                    .join(" · ")}
+                </p>
+                <div className="post-order-head">
+                  <strong>{formatPrice(order.totals.total)}</strong>
+                  <span className="post-state">
+                    {tracking.steps[tracking.currentStep]}
+                  </span>
+                </div>
+                <OrderProgressTrack
+                  method={order.shippingMethod}
+                  step={tracking.currentStep}
+                  status={tracking.status}
+                />
+                <div className="post-actions">
+                  <button
+                    type="button"
+                    className="shop-secondary"
+                    aria-label={`Ver comprobante de ${order.id}`}
+                    onClick={() => onReceipt(order)}
+                  >
+                    Ver / imprimir comprobante
+                  </button>
+                  <button
+                    type="button"
+                    className="shop-text-button"
+                    aria-label={`Rastrear ${order.id}`}
+                    onClick={() => onTrack(order.id)}
+                  >
+                    Rastrear pedido
+                  </button>
+                </div>
+                <details className="order-qr-details">
+                  <summary>Código QR de rastreo</summary>
+                  <TrackingQR folio={order.id} />
+                </details>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
 }

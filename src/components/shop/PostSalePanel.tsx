@@ -1,18 +1,22 @@
 import type { Order } from "../../store/commerce"
-import { useShop } from "../../store/ShopContext"
+import { useShop, type SupportPanel } from "../../store/ShopContext"
 import ShopDialog from "./ShopDialog"
 import OrdersModal from "./OrdersModal"
 import OrderTracker from "./OrderTracker"
-import TicketTracker from "./TicketTracker"
 import FacilityMap from "./FacilityMap"
 import StorePolicies from "./StorePolicies"
 
-const titles = {
-  orders: "Mis pedidos",
-  tracking: "Rastrear pedido",
-  tickets: "Consultar folio de atención",
-  map: "Ubicación y recolección",
-  policies: "Políticas de tienda",
+type PortalTab = "tracking" | "orders" | "map" | "policies"
+
+const portalTabs: { id: PortalTab; label: string }[] = [
+  { id: "tracking", label: "Seguimiento" },
+  { id: "orders", label: "Mis pedidos" },
+  { id: "map", label: "Recolección y sede" },
+  { id: "policies", label: "Políticas" },
+]
+
+function activeTabFor(panel: SupportPanel): PortalTab {
+  return panel === "tickets" ? "tracking" : panel
 }
 
 export default function PostSalePanel({
@@ -20,68 +24,79 @@ export default function PostSalePanel({
 }: {
   onReceipt: (order: Order) => void
 }) {
-  const { support, closeSupport, openSupport, state, setCartOpen } = useShop()
-  const isWide =
-    support?.panel === "tracking" ||
-    support?.panel === "orders" ||
-    support?.panel === "map" ||
-    support?.panel === "policies"
+  const { support, closeSupport, openSupport, state } = useShop()
+  const activeTab: PortalTab = support ? activeTabFor(support.panel) : "tracking"
 
   return (
     <ShopDialog
       open={!!support}
       onClose={closeSupport}
-      title={support ? titles[support.panel] : "Servicio al cliente"}
+      title="Portal de postventa"
       titleId="post-sale-title"
-      wide={isWide}
+      wide
     >
       {support && (
-        <div className="shop-content">
-          {support.panel === "orders" && (
-            <OrdersModal
-              orders={state.orders}
-              onReceipt={onReceipt}
-              onTrack={(folio) => openSupport("tracking", folio)}
-            />
-          )}
-          {support.panel === "tracking" && (
-            <>
+        <div className="shop-content post-portal-modal">
+          <div
+            className="post-portal-tabs"
+            role="tablist"
+            aria-label="Secciones de postventa"
+          >
+            {portalTabs.map((tab) => {
+              const selected = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className="post-portal-tab"
+                  onClick={() => openSupport(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {tab.id === "orders" && state.orders.length > 0 && (
+                    <span className="post-tab-count tabular">
+                      {state.orders.length}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            key={activeTab}
+            className="post-portal-stage"
+            role="tabpanel"
+            aria-label={
+              portalTabs.find((tab) => tab.id === activeTab)?.label
+            }
+          >
+            {activeTab === "tracking" && (
               <OrderTracker
-                key={support.folio}
+                key={support.folio || "tracking"}
                 orders={state.orders}
                 initialFolio={support.folio}
               />
-              <button
-                type="button"
-                className="shop-text-button"
-                onClick={() => openSupport("orders")}
-              >
-                Ver mis pedidos guardados
-              </button>
-            </>
-          )}
-          {support.panel === "tickets" && (
-            <TicketTracker key={support.folio} initialFolio={support.folio} />
-          )}
-          {support.panel === "map" && <FacilityMap />}
-          {support.panel === "policies" && (
-            <StorePolicies
-              key={support.folio}
-              initialPolicy={support.folio}
-            />
-          )}
-          {support.panel === "orders" && (
-            <button
-              type="button"
-              className="shop-text-button"
-              onClick={() => {
-                closeSupport()
-                setCartOpen(true)
-              }}
-            >
-              Volver al carrito
-            </button>
-          )}
+            )}
+
+            {activeTab === "orders" && (
+              <OrdersModal
+                orders={state.orders}
+                onReceipt={onReceipt}
+                onTrack={(folio) => openSupport("tracking", folio)}
+              />
+            )}
+
+            {activeTab === "map" && <FacilityMap />}
+
+            {activeTab === "policies" && (
+              <StorePolicies
+                key={support.folio || "policies"}
+                initialPolicy={support.folio}
+              />
+            )}
+          </div>
         </div>
       )}
     </ShopDialog>

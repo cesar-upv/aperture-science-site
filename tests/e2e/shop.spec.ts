@@ -19,7 +19,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.getByLabel("Correo electrónico").fill("prueba@example.invalid")
     await page.getByLabel("Método de entrega").selectOption("pickup")
     await page.getByRole("checkbox", { name: /He revisado las condiciones/ }).check()
-    await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
+    await page.getByRole("button", { name: "Confirmar pedido" }).click()
     await expect(page.getByRole("heading", { name: "Pedido confirmado" })).toBeVisible()
     await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "pickup")
     await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
@@ -31,10 +31,11 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       ["AP-DEMO-ENT03", "delivered"],
     ] as const
     for (const [folio, status] of guides) {
-      await page.getByRole("button", { name: new RegExp(folio) }).click()
+      await page.getByLabel("Folio de pedido o atención").fill(folio)
+      await page.getByRole("button", { name: "Consultar", exact: true }).click()
       await expect(page.locator(".delivery-flight")).toHaveAttribute("data-status", status)
     }
-    await page.getByRole("button", { name: "Ver mis pedidos guardados" }).click()
+    await page.getByRole("tab", { name: /Mis pedidos/ }).click()
     await expect(page.locator(".order-orbit[data-method='pickup']")).toBeVisible()
     expect(errors).toEqual([])
   })
@@ -48,11 +49,11 @@ test("el pedido estándar genera folio, comprobante y permite rastrear el mismo 
   await page.getByLabel("Nombre", { exact: true }).fill("Tripulante de prueba")
   await page.getByLabel("Correo electrónico").fill("orbita@example.invalid")
   await page.getByLabel("Método de entrega").selectOption("standard")
-  await page.getByLabel("Calle y número (ficticios)").fill("Calle Prueba 123")
+  await page.getByLabel("Calle y número").fill("Calle Prueba 123")
   await page.getByLabel("Ciudad").fill("Ciudad de prueba")
   await page.getByLabel("Código postal").fill("01000")
   await page.getByRole("checkbox", { name: /He revisado las condiciones/ }).check()
-  await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
+  await page.getByRole("button", { name: "Confirmar pedido" }).click()
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "standard")
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
   const folio = (await page.locator(".launch-final strong").textContent())?.trim() ?? ""
@@ -73,7 +74,7 @@ test("variante onsite (Sector C) muestra comprobante y su estado en pedidos", as
   await page.getByLabel("Nombre", { exact: true }).fill("Coordinador Sector C")
   await page.getByLabel("Correo electrónico").fill("sectorc@example.invalid")
   await page.getByRole("checkbox", { name: /He revisado las condiciones/ }).check()
-  await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
+  await page.getByRole("button", { name: "Confirmar pedido" }).click()
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "onsite")
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
   await expect(page.locator(".launch-final")).toContainText(/Sector C/i)
@@ -87,8 +88,9 @@ test("variante onsite (Sector C) muestra comprobante y su estado en pedidos", as
 test("inspección de estación en rastreador y centrado de vista", async ({ page }) => {
   await page.goto("/catalogo.html")
   await page.getByRole("button", { name: "Mis pedidos" }).click()
-  await page.getByRole("button", { name: "Abrir rastreador y guías de ejemplo" }).click()
-  await page.getByRole("button", { name: /AP-DEMO-TRN01/ }).click()
+  await page.getByRole("tab", { name: "Seguimiento" }).click()
+  await page.getByLabel("Folio de pedido o atención").fill("AP-DEMO-TRN01")
+  await page.getByRole("button", { name: "Consultar", exact: true }).click()
   const plot = page.locator(".flight-plot")
   await expect(plot).toHaveAttribute("data-flight", "parked")
   await expect(plot).toHaveAttribute("viewBox", "0 0 588 192")

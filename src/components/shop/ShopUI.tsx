@@ -58,11 +58,9 @@ export default function ShopUI() {
             <OrderLaunchStage key={order.id} order={order} />
             <h3>Tu próxima gran idea ya tiene folio.</h3>
             <p>
-              Guardamos tu pedido y vaciamos el carrito. Puedes recuperar el
-              último comprobante desde el carrito, incluso después de recargar.
-            </p>
-            <p className="shop-notice">
-              Compra simulada. No se realizaron cobros ni se programaron envíos.
+              Registramos tu pedido y vaciamos el carrito. Puedes consultar tu
+              comprobante o dar seguimiento al envío en cualquier momento desde
+              Mis pedidos.
             </p>
             <button
               type="button"

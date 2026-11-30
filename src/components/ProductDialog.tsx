@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { playSound } from "../utils/sound"
+import { dismissDialog } from "../utils/dialog-motion"
 import { Arrow } from "./ui"
 import LineIcon from "./LineIcon"
 import { DeliveryModes, PriceTag, policyIcons } from "./ProductCard"
@@ -80,6 +81,8 @@ export default function ProductDialog({
     }
   }
 
+  const dismiss = () => dismissDialog(dialog.current, onClose)
+
   return (
     <dialog
       ref={dialog}
@@ -87,12 +90,12 @@ export default function ProductDialog({
       aria-labelledby="product-dialog-title"
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        dismiss()
       }}
       onClose={onClose}
       onKeyDown={onKeyDown}
       onClick={(event) => {
-        if (event.target === dialog.current) onClose()
+        if (event.target === dialog.current) dismiss()
       }}
     >
       {item && (
@@ -235,7 +238,7 @@ export default function ProductDialog({
             <button
               type="button"
               className="product-dialog-close"
-              onClick={onClose}
+              onClick={dismiss}
               aria-label="Cerrar ficha"
             >
               <LineIcon name="close" size={18} />

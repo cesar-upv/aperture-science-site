@@ -127,10 +127,10 @@ export default function CartDrawer({
                             row.dataset.removing = "true"
                             const fx = row.animate(
                               [
-                                { height: row.offsetHeight + "px", opacity: 1 },
-                                { height: "0px", opacity: 0, paddingBlock: "0px" },
+                                { height: row.offsetHeight + "px", opacity: 1, transform: "none" },
+                                { height: "0px", opacity: 0, paddingBlock: "0px", transform: "translateX(12px)" },
                               ],
-                              { duration: 170, easing: "ease-in" },
+                              { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
                             )
                             fx.onfinish = () => {
                               delete row.dataset.removing

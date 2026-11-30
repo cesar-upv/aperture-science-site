@@ -61,6 +61,7 @@ export function AddToCartButton({
       <button
         type="button"
         className={`shop-add${productId === "ashpd" ? " shop-add-featured" : ""}`}
+        data-added={added ? "true" : undefined}
         onClick={() => {
           const ok = add(productId, quantity)
           setAdded(ok)
@@ -68,7 +69,9 @@ export function AddToCartButton({
         }}
         aria-label={`Agregar al carrito: ${productById(productId)?.name}`}
       >
-        {added ? "✓ Agregado" : "Agregar al carrito"}
+        <span key={added ? "added" : "idle"} className="shop-add-label">
+          {added ? "✓ Agregado" : "Agregar al carrito"}
+        </span>
       </button>
       <span className="sr-only" role="status">
         {added ? "Producto agregado al carrito" : ""}

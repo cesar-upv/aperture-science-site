@@ -54,7 +54,10 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: var(--ease-out);
 
   font-family: var(--font-body);
   font-size: 16px;
@@ -234,10 +237,10 @@ h4 {
   line-height: 1;
   white-space: nowrap;
   transition:
-    background-color 180ms var(--ease),
-    border-color 180ms var(--ease),
-    color 180ms var(--ease),
-    transform 180ms var(--ease);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 150ms var(--ease-out);
 }
 
 .button:hover:not(:disabled) {
@@ -246,7 +249,7 @@ h4 {
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .button-blue {
@@ -321,12 +324,14 @@ h4 {
 }
 
 .arrow {
-  transition: transform 180ms var(--ease);
+  transition: transform 180ms var(--ease-out);
 }
 
-.button:hover .arrow,
-.text-action:hover .arrow {
-  transform: translate(2px, -1px);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .arrow,
+  .text-action:hover .arrow {
+    transform: translate(2px, -1px);
+  }
 }
 
 /* Connected Segmented Control (non-button cluster alternative for modes/filters) */
@@ -354,9 +359,14 @@ h4 {
   gap: 8px;
   white-space: nowrap;
   transition:
-    background-color 160ms var(--ease),
-    color 160ms var(--ease),
-    box-shadow 160ms var(--ease);
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.segmented button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .segmented button:hover:not([aria-pressed='true']) {
@@ -523,9 +533,14 @@ h4 {
   font-size: var(--text-sm);
   font-weight: 500;
   transition:
-    border-color 160ms var(--ease),
-    color 160ms var(--ease),
-    background-color 160ms var(--ease);
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.sound-toggle:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .sound-toggle:hover {
@@ -558,8 +573,13 @@ h4 {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.shop-cart-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .shop-cart-button:hover {
@@ -578,6 +598,14 @@ h4 {
   justify-content: center;
   font-size: var(--text-sm);
   line-height: 1;
+  transition: transform 200ms var(--ease-out), opacity 160ms ease;
+}
+
+@starting-style {
+  .shop-badge {
+    transform: scale(0.86);
+    opacity: 0.6;
+  }
 }
 
 .menu-toggle {
@@ -671,7 +699,9 @@ h4 {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
   }
 }
 

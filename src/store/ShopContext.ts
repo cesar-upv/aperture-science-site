@@ -3,10 +3,11 @@ import type { Customer, Order, PaymentMethod, ShippingMethod, ShopState } from "
 
 export type SupportPanel = "orders" | "tracking" | "tickets" | "map" | "policies"
 export type SupportView = { panel: SupportPanel; folio: string } | null
+export type ShopToastData = { id: number; text: string; action?: "cart" }
 
 type ShopContextValue = {
   state: ShopState; count: number; cartOpen: boolean; setCartOpen: (open: boolean) => void; storageError: string;
-  toast: { id: number; text: string } | null; notify: (text: string) => void;
+  toast: ShopToastData | null; notify: (text: string, action?: "cart") => void; dismissToast: () => void; setToastPaused: (paused: boolean) => void;
   add: (id: string, quantity?: number) => boolean; quantity: (id: string, amount: number) => void; clear: () => void;
   applyCoupon: (code: string) => boolean; checkout: (customer: Customer, shipping: ShippingMethod, payment: PaymentMethod) => Order | null;
   support: SupportView; openSupport: (panel: SupportPanel, folio?: string) => void; closeSupport: () => void;
