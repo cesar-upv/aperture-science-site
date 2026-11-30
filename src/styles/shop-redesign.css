@@ -181,20 +181,33 @@
 
 .shop-line {
   display: grid;
-  grid-template-columns: 78px 1fr;
+  grid-template-columns: 82px 1fr;
   gap: 14px;
   padding-block: 14px;
   border-bottom: 1px solid var(--line);
   align-items: start;
 }
 
-.shop-line img {
-  width: 78px;
-  height: 62px;
-  object-fit: cover;
+.shop-line-thumb {
+  width: 82px;
+  height: 66px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--bg);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.shop-line-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-line-thumb.is-contained img {
+  object-fit: contain;
+  padding: 6px;
 }
 
 .shop-line-info {

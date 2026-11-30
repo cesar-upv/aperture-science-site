@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import atlasAvatar from "../assets/atlas-avatar.webp"
 import LineIcon from "./LineIcon"
 import { chatGreeting, chatTopics, type CareLink } from "../data/customer-care"
@@ -16,9 +16,17 @@ type Message = {
 
 const greeting: Message = { id: 0, from: "asistente", text: chatGreeting }
 
+function normalizeText(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+}
+
 export default function CareChat({ onClose }: { onClose?: () => void }) {
   const { openSupport } = useShop()
-  const [quickOpen, setQuickOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [draft, setDraft] = useState("")
   const [messages, setMessages] = useState<Message[]>([greeting])
   const [pending, setPending] = useState<Message | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -50,11 +58,12 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
       setMessages((current) => [...current, response])
       setPending(null)
       timer.current = undefined
-    }, 280)
+    }, 260)
   }
 
   const ask = (topicId: string) => {
     const topic = chatTopics.find((item) => item.id === topicId)!
+    setMenuOpen(false)
     exchange(topic.question, { text: topic.answer, link: topic.link })
   }
 
@@ -62,13 +71,67 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
     const action = careQuickActions.find((item) => item.id === actionId)
     const reply = careActionReply(actionId)
     if (!action || !reply) return
-    setQuickOpen(false)
+    setMenuOpen(false)
     exchange(action.label, { text: reply.text, products: reply.products })
     if (reply.panel) {
       onClose?.()
       openSupport(reply.panel)
     }
   }
+
+  const submitDraft = (event: FormEvent) => {
+    event.preventDefault()
+    const clean = draft.trim()
+    if (!clean || pending) return
+    setDraft("")
+    const norm = normalizeText(clean)
+
+    if (/rastrea|folio|guia|pedido/.test(norm)) {
+      const reply = careActionReply("tracking")!
+      exchange(clean, { text: reply.text })
+      onClose?.()
+      openSupport("tracking")
+      return
+    }
+    if (/econom|barat|accesibl|presupuesto/.test(norm)) {
+      const reply = careActionReply("budget")!
+      exchange(clean, { text: reply.text, products: reply.products })
+      return
+    }
+    if (/muelle|recolecc|sucursal|ubicacion|mapa|donde/.test(norm)) {
+      const reply = careActionReply("map")!
+      exchange(clean, { text: reply.text })
+      onClose?.()
+      openSupport("map")
+      return
+    }
+    if (/glados|cupon|recompensa|pastel|cake/.test(norm)) {
+      const reply = careActionReply("glados")!
+      exchange(clean, { text: reply.text })
+      return
+    }
+
+    const keywordMap: [RegExp, string][] = [
+      [/compr|cotiz|catalogo|product|precio/, "comprar"],
+      [/entreg|envio|paqueter|tiempo/, "entregas"],
+      [/devolu|cambio|garantia|defecto/, "devoluciones"],
+      [/pago|tarjeta|meses|transferencia|credito/, "pagos"],
+      [/queja|sugeren|reclam|problema|falla/, "queja"],
+      [/asesor|correo|contact|humano|ayuda/, "asesor"],
+    ]
+    const matched = keywordMap.find(([pattern]) => pattern.test(norm))
+    if (matched) {
+      const topic = chatTopics.find((item) => item.id === matched[1])!
+      exchange(clean, { text: topic.answer, link: topic.link })
+      return
+    }
+
+    exchange(clean, {
+      text: "Puedo orientarte sobre compras, entregas, devoluciones, pagos, rastreo de pedidos o atención a quejas. También puedes elegir un tema desde el menú de ayuda.",
+    })
+  }
+
+  const showInlineSuggestions = messages.length === 1 && !pending
 
   return (
     <section
@@ -81,7 +144,7 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
           <img src={atlasAvatar} alt="" className="care-chat-avatar-img" />
           <div>
             <h3 id="chat-title">Soporte Aperture</h3>
-            <p>Asistente ATLAS · Respuesta inmediata</p>
+            <p>Asistente ATLAS · En línea</p>
           </div>
         </div>
         <div className="care-chat-head-actions">
@@ -151,49 +214,96 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
             )}
           </div>
         ))}
+
+        {showInlineSuggestions && (
+          <div className="chat-inline-suggestions" role="group" aria-label="Temas frecuentes">
+            {chatTopics.slice(0, 4).map((topic) => (
+              <button
+                type="button"
+                key={topic.id}
+                onClick={() => ask(topic.id)}
+              >
+                {topic.question}
+              </button>
+            ))}
+          </div>
+        )}
+
         {pending && (
-          <div className="care-bubble from-asistente">
-            <span>Preparando respuesta…</span>
+          <div className="care-bubble from-asistente chat-typing">
+            <span>ATLAS está escribiendo…</span>
           </div>
         )}
       </div>
 
-      <div
-        className="care-chat-topics"
-        role="group"
-        aria-label="Temas frecuentes"
-      >
-        {chatTopics.map((topic) => (
-          <button
-            type="button"
-            key={topic.id}
-            disabled={!!pending}
-            onClick={() => ask(topic.id)}
-          >
-            {topic.question}
-          </button>
-        ))}
-      </div>
-
-      <details
-        className="care-store-actions"
-        open={quickOpen}
-        onToggle={(event) => setQuickOpen(event.currentTarget.open)}
-      >
-        <summary>Acciones rápidas de tienda</summary>
-        <div role="group" aria-label="Acciones rápidas de tienda">
-          {careQuickActions.map((action) => (
-            <button
-              type="button"
-              key={action.id}
-              disabled={!!pending}
-              onClick={() => quickAsk(action.id)}
-            >
-              {action.label}
-            </button>
-          ))}
+      {menuOpen && (
+        <div className="chat-menu-sheet" role="region" aria-label="Opciones rápidas de soporte">
+          <div className="chat-menu-group">
+            <span className="chat-menu-heading">Temas frecuentes</span>
+            <div className="chat-menu-list">
+              {chatTopics.map((topic) => (
+                <button
+                  type="button"
+                  key={topic.id}
+                  disabled={!!pending}
+                  onClick={() => ask(topic.id)}
+                >
+                  <span>{topic.question}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="chat-menu-group">
+            <span className="chat-menu-heading">Acciones de tienda</span>
+            <div className="chat-menu-list">
+              {careQuickActions.map((action) => (
+                <button
+                  type="button"
+                  key={action.id}
+                  disabled={!!pending}
+                  onClick={() => quickAsk(action.id)}
+                >
+                  <span>{action.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </details>
+      )}
+
+      <form className="chat-composer" onSubmit={submitDraft}>
+        <button
+          type="button"
+          className={`chat-menu-toggle${menuOpen ? " is-active" : ""}`}
+          aria-expanded={menuOpen}
+          aria-label="Ver temas y acciones rápidas"
+          title="Temas y acciones rápidas"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? "×" : "+"}
+        </button>
+        <label className="sr-only" htmlFor="care-chat-input">
+          Escribe tu consulta
+        </label>
+        <input
+          id="care-chat-input"
+          type="text"
+          value={draft}
+          maxLength={240}
+          placeholder="Escribe tu consulta…"
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <button
+          type="submit"
+          className="chat-send-btn"
+          aria-label="Enviar mensaje"
+          disabled={!draft.trim() || !!pending}
+        >
+          <LineIcon name="send" size={16} />
+        </button>
+      </form>
     </section>
   )
 }

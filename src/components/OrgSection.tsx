@@ -144,19 +144,14 @@ export default function OrgSection() {
               </div>
 
               <article
-                className="deck-panel"
+                className="deck-panel deck-panel-fixed"
                 role="tabpanel"
                 aria-labelledby={`department-${currentDept.id}`}
                 key={currentDept.id}
               >
-                <div className="deck-panel-head">
-                  <span className="deck-panel-glyph" aria-hidden="true">
-                    <DeptGlyph index={activeDept} large />
-                  </span>
-                  <div>
-                    <h4>{currentDept.title.replace("Dpto. de ", "")}</h4>
-                    <p>{currentDept.description}</p>
-                  </div>
+                <div className="deck-panel-intro">
+                  <h4>{currentDept.title.replace("Dpto. de ", "")}</h4>
+                  <p>{currentDept.description}</p>
                 </div>
 
                 {currentDept.subareas.length > 0 ? (
@@ -240,8 +235,12 @@ export default function OrgSection() {
             <CooperativeVisual />
           </div>
 
-          <div className="interactive-deck interactive-deck-dark">
-            <div className="deck-rail" role="tablist" aria-label="Principios de nuestra forma de trabajar">
+          <div className="culture-showcase">
+            <div
+              className="culture-tabs"
+              role="tablist"
+              aria-label="Principios de nuestra forma de trabajar"
+            >
               {webContent.culture.map((item, i) => (
                 <button
                   key={item.title}
@@ -249,67 +248,66 @@ export default function OrgSection() {
                   role="tab"
                   id={`cultura-${i + 1}`}
                   aria-selected={activeCulture === i}
-                  className="deck-tab deck-tab-dark"
+                  className="culture-tab-btn"
                   onClick={() => setActiveCulture(i)}
                 >
-                  <span className="deck-tab-icon" aria-hidden="true">
+                  <span className="culture-tab-icon" aria-hidden="true">
                     <CultureGlyph index={i} />
                   </span>
-                  <span className="deck-tab-copy">
-                    <strong>{item.title}</strong>
-                    <span>{item.tags.join(" · ")}</span>
-                  </span>
+                  <span className="culture-tab-label">{item.title}</span>
                 </button>
               ))}
             </div>
 
             <article
-              className="deck-panel deck-panel-dark"
+              className="culture-stage"
               role="tabpanel"
               aria-labelledby={`cultura-${activeCulture + 1}`}
               key={currentCulture.title}
             >
-              <div className="deck-panel-top-row">
-                <span className="deck-panel-glyph deck-panel-glyph-dark" aria-hidden="true">
-                  <CultureGlyph index={activeCulture} large />
-                </span>
-                <div className="carousel-arrows" aria-label="Navegar forma de trabajar">
-                  <button
-                    type="button"
-                    className="carousel-btn carousel-btn-dark"
-                    aria-label="Principio anterior"
-                    onClick={() =>
-                      setActiveCulture(
-                        (i) => (i - 1 + webContent.culture.length) % webContent.culture.length,
-                      )
-                    }
-                  >
-                    ←
-                  </button>
-                  <span className="carousel-counter tabular">
-                    {activeCulture + 1} / {webContent.culture.length}
+              <div className="culture-stage-main">
+                <div className="culture-stage-top">
+                  <span className="culture-stage-step tabular">
+                    Principio {activeCulture + 1} de {webContent.culture.length}
                   </span>
-                  <button
-                    type="button"
-                    className="carousel-btn carousel-btn-dark"
-                    aria-label="Siguiente principio"
-                    onClick={() =>
-                      setActiveCulture((i) => (i + 1) % webContent.culture.length)
-                    }
-                  >
-                    →
-                  </button>
+                  <div className="carousel-arrows" aria-label="Navegar forma de trabajar">
+                    <button
+                      type="button"
+                      className="carousel-btn carousel-btn-dark"
+                      aria-label="Principio anterior"
+                      onClick={() =>
+                        setActiveCulture(
+                          (i) => (i - 1 + webContent.culture.length) % webContent.culture.length,
+                        )
+                      }
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      className="carousel-btn carousel-btn-dark"
+                      aria-label="Siguiente principio"
+                      onClick={() =>
+                        setActiveCulture((i) => (i + 1) % webContent.culture.length)
+                      }
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
+
+                <h3>{currentCulture.title}</h3>
+                <p className="culture-panel-text">{currentCulture.text}</p>
               </div>
 
-              <h3>{currentCulture.title}</h3>
-              <p className="culture-panel-text">{currentCulture.text}</p>
-
-              <ul className="culture-key-points">
-                {currentCulture.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-              </ul>
+              <aside className="culture-stage-pillars" aria-label="Claves del principio">
+                <span className="culture-pillars-caption">Claves operativas</span>
+                <ul>
+                  {currentCulture.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              </aside>
             </article>
           </div>
         </div>

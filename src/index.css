@@ -458,17 +458,21 @@ h4 {
   margin-left: auto;
 }
 
-.desktop-links a {
+.desktop-links a,
+.desktop-links .nav-action-link {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--ink-muted);
   padding: 8px 0;
   position: relative;
   white-space: nowrap;
+  background: none;
+  border: 0;
   transition: color 160ms var(--ease);
 }
 
-.desktop-links a::after {
+.desktop-links a::after,
+.desktop-links .nav-action-link::after {
   content: '';
   position: absolute;
   left: 0;
@@ -482,12 +486,14 @@ h4 {
 }
 
 .desktop-links a:hover,
-.desktop-links a.active {
+.desktop-links a.active,
+.desktop-links .nav-action-link:hover {
   color: var(--ink);
 }
 
 .desktop-links a:hover::after,
-.desktop-links a.active::after {
+.desktop-links a.active::after,
+.desktop-links .nav-action-link:hover::after {
   transform: scaleX(1);
 }
 

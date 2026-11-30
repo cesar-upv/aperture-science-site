@@ -8,6 +8,7 @@ import ProductDialog from "./components/ProductDialog"
 import CatalogOffers from "./components/CatalogOffers"
 import FloatingChat from "./components/FloatingChat"
 import { ShopProvider } from "./store/ShopProvider"
+import { useShop } from "./store/ShopContext"
 import ShopUI from "./components/shop/ShopUI"
 import { CartButton } from "./components/shop/ShopButtons"
 import StoreTrust from "./components/shop/StoreTrust"
@@ -26,6 +27,7 @@ type Filter = CatalogGroup | "todos"
 type Sort = "destacados" | "menor" | "mayor"
 
 function CatalogPage() {
+  const { openSupport } = useShop()
   const [filter, setFilter] = useState<Filter>("todos")
   const [sort, setSort] = useState<Sort>("destacados")
   const [selected, setSelected] = useState<string | null>(null)
@@ -68,6 +70,13 @@ function CatalogPage() {
           <div className="desktop-links">
             <a href="#ofertas">Ofertas</a>
             <a href="#productos">Catálogo</a>
+            <button
+              type="button"
+              className="nav-action-link"
+              onClick={() => openSupport("orders")}
+            >
+              Mis pedidos
+            </button>
             <a href="./index.html#atencion">Atención</a>
             <a href="./index.html#inicio">← Volver al sitio</a>
           </div>

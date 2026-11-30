@@ -141,7 +141,9 @@ export default function StrategySection() {
                   <h4>{goal.title}</h4>
                   <p>{goal.unit}</p>
                 </div>
-                <span className="goal-deadline">{goal.deadline}</span>
+                <span className="goal-deadline">
+                  {compactDeadline(goal.deadline)}
+                </span>
               </article>
             ))}
           </div>
