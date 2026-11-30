@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react"
 import ReactDOM from "react-dom/client"
+import { useSmoothScroll } from "./utils/useSmoothScroll"
 import { Brand, Arrow } from "./components/ui"
 import LineIcon from "./components/LineIcon"
 import SoundControl from "./components/SoundControl"
@@ -27,6 +28,7 @@ type Filter = CatalogGroup | "todos"
 type Sort = "destacados" | "menor" | "mayor"
 
 function CatalogPage() {
+  useSmoothScroll()
   const { openSupport } = useShop()
   const [filter, setFilter] = useState<Filter>("todos")
   const [sort, setSort] = useState<Sort>("destacados")
@@ -58,6 +60,9 @@ function CatalogPage() {
       </a>
 
       <header className="site-header is-solid">
+        <div className="scroll-progress" aria-hidden="true">
+          <span className="scroll-progress-bar" />
+        </div>
         <nav className="wrap nav-bar" aria-label="Navegación del catálogo">
           <a
             href="./index.html#inicio"

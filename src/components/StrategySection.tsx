@@ -1,5 +1,6 @@
 import { philosophy, swot, webContent } from "../data/strategy"
 import AnimatedMetric from "./AnimatedMetric"
+import { ValueGlyph } from "./ScienceVisuals"
 import chamber from "../assets/test-chamber.webp"
 import architecture from "../assets/architecture.webp"
 import architectureSmall from "../assets/architecture-small.webp"
@@ -69,7 +70,18 @@ export default function StrategySection() {
 
           <div className="values-grid">
             {philosophy.values.map((value, i) => (
-              <article className="value-col" key={value.title}>
+              <article
+                className={`value-card${i === 2 || i === 4 ? " is-orange" : ""}`}
+                key={value.title}
+              >
+                <div className="value-card-top">
+                  <span className="value-icon" aria-hidden="true">
+                    <ValueGlyph index={i} />
+                  </span>
+                  <span className="value-index tabular" aria-hidden="true">
+                    0{i + 1}
+                  </span>
+                </div>
                 <h4>{value.title}</h4>
                 <span className="value-lead">{webContent.values[i]}</span>
                 <p>{value.description}</p>

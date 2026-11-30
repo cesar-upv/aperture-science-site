@@ -57,6 +57,9 @@ export default function Navigation() {
         Saltar al contenido
       </a>
       <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+        <div className="scroll-progress" aria-hidden="true">
+          <span className="scroll-progress-bar" />
+        </div>
         <nav className="wrap nav-bar" aria-label="Navegación principal">
           <a
             href="#inicio"

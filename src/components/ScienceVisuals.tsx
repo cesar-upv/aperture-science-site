@@ -109,3 +109,54 @@ export function CultureGlyph({ index, large = false }: { index: number; large?: 
     </svg>
   )
 }
+
+export function ValueGlyph({ index }: { index: number }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {index === 0 && (
+        <>
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+          <path d="M11 8v6M8 11h6" />
+        </>
+      )}
+      {index === 1 && (
+        <>
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </>
+      )}
+      {index === 2 && (
+        <>
+          <path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3Z" />
+        </>
+      )}
+      {index === 3 && (
+        <>
+          <path d="M20 11a8 8 0 0 0-14.5-4.6L3 9" />
+          <path d="M3 4v5h5" />
+          <path d="M4 13a8 8 0 0 0 14.5 4.6L21 15" />
+          <path d="M21 20v-5h-5" />
+        </>
+      )}
+      {index >= 4 && (
+        <>
+          <ellipse cx="12" cy="12" rx="5.5" ry="9" transform="rotate(24 12 12)" />
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+          <path d="M4 17.5 8.5 13M15.5 11 20 6.5" />
+        </>
+      )}
+    </svg>
+  )
+}

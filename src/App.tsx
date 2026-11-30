@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { useSmoothScroll } from "./utils/useSmoothScroll"
 import Navigation from "./components/Navigation"
 import Hero from "./components/Hero"
 import Product from "./components/Product"
@@ -12,6 +13,8 @@ import Footer from "./components/Footer"
 import FloatingChat from "./components/FloatingChat"
 
 export default function App() {
+  useSmoothScroll()
+
   useEffect(() => {
     const target = decodeURIComponent(window.location.hash.slice(1))
     if (target && target !== "chat-atencion") {
