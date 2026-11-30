@@ -773,30 +773,46 @@
 .launch-folio-copy {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 8px 6px 14px;
-  border: 1px solid var(--line-dark-strong);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.05);
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
   color: var(--ink-on-dark);
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 150ms var(--ease-out);
-}
-
-.launch-folio-copy:hover {
-  border-color: var(--blue-glow);
-  background: rgba(56, 152, 255, 0.14);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
 }
 
 .launch-folio-copy:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-.launch-folio-copy.is-copied {
-  border-color: var(--emerald-on-dark);
-  background: rgba(74, 222, 128, 0.14);
+.launch-copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-on-dark-muted);
+  opacity: 0;
+  transform: translateX(4px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    color 160ms ease;
+}
+
+.launch-folio-copy:hover .launch-copy-icon,
+.launch-folio-copy:focus-visible .launch-copy-icon,
+.launch-folio-copy.is-copied .launch-copy-icon {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.launch-folio-copy:hover .launch-copy-icon {
+  color: var(--blue-glow);
+}
+
+.launch-folio-copy.is-copied .launch-copy-icon,
+.launch-folio-copy.is-copied:hover .launch-copy-icon {
+  color: var(--emerald-on-dark);
 }
 
 .launch-final strong {
@@ -807,25 +823,11 @@
   letter-spacing: 0.02em;
   color: var(--ink-on-dark);
   font-variant-numeric: tabular-nums;
+  transition: color 160ms ease;
 }
 
-.launch-copy-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--ink-on-dark);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.launch-folio-copy.is-copied .launch-copy-pill {
-  background: rgba(74, 222, 128, 0.2);
-  color: var(--emerald-on-dark);
+.launch-folio-copy:hover strong {
+  color: #ffffff;
 }
 
 .folio-copy-btn {

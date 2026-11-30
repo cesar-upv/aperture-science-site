@@ -8,6 +8,7 @@ export type ShopToastData = { id: number; text: string; action?: "cart" }
 type ShopContextValue = {
   state: ShopState; count: number; cartOpen: boolean; setCartOpen: (open: boolean) => void; storageError: string;
   toast: ShopToastData | null; notify: (text: string, action?: "cart") => void; dismissToast: () => void; setToastPaused: (paused: boolean) => void;
+  modalOpen: boolean; registerModal: () => () => void;
   add: (id: string, quantity?: number) => boolean; quantity: (id: string, amount: number) => void; clear: () => void;
   applyCoupon: (code: string) => boolean; checkout: (customer: Customer, shipping: ShippingMethod, payment: PaymentMethod) => Order | null;
   support: SupportView; openSupport: (panel: SupportPanel, folio?: string) => void; closeSupport: () => void;

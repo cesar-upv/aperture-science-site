@@ -2,7 +2,17 @@ import { useShop } from "../../store/ShopContext"
 import LineIcon from "../LineIcon"
 
 export default function ShopToast({ modal = false }: { modal?: boolean }) {
-  const { toast, dismissToast, setToastPaused, setCartOpen, closeSupport } = useShop()
+  const {
+    toast,
+    modalOpen,
+    dismissToast,
+    setToastPaused,
+    setCartOpen,
+    closeSupport,
+  } = useShop()
+
+  // Avoid showing a duplicate blurred toast behind an open <dialog>.
+  if (!modal && modalOpen) return null
 
   return (
     <div

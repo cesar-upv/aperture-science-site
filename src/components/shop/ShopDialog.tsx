@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react"
+import { useShop } from "../../store/ShopContext"
 import { dismissDialog } from "../../utils/dialog-motion"
 import ShopToast from "./ShopToast"
 
@@ -20,6 +21,12 @@ export default function ShopDialog({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const { registerModal } = useShop()
+
+  useEffect(() => {
+    if (!open) return
+    return registerModal()
+  }, [open, registerModal])
 
   useEffect(() => {
     const dialog = ref.current!

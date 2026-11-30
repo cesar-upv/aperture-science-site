@@ -14,12 +14,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   })
   const [toast, setToast] = useState<ShopToastData | null>(null)
   const [toastPaused, setToastPaused] = useState(false)
+  const [modalCount, setModalCount] = useState(0)
   const toastSequence = useRef(0)
   const notify = useCallback((text: string, action?: "cart") => {
     setToastPaused(false)
     setToast({ id: ++toastSequence.current, text, action })
   }, [])
   const dismissToast = useCallback(() => setToast(null), [])
+  const registerModal = useCallback(() => {
+    setModalCount((count) => count + 1)
+    return () => setModalCount((count) => Math.max(0, count - 1))
+  }, [])
   const [storageError, setStorageError] = useState("")
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -88,7 +93,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     playSound(ok ? "valid" : "error")
     return ok ? order : null
   }
-  return <ShopContext.Provider value={{ state, count: state.cart.reduce((sum, line) => sum + line.quantity, 0), cartOpen, setCartOpen: (open) => { setCartOpen(open); if (open) setToast(current => current?.action === "cart" ? null : current) }, toast, notify, dismissToast, setToastPaused, storageError, add, applyCoupon, checkout,
+  return <ShopContext.Provider value={{ state, count: state.cart.reduce((sum, line) => sum + line.quantity, 0), cartOpen, setCartOpen: (open) => { setCartOpen(open); if (open) setToast(current => current?.action === "cart" ? null : current) }, toast, notify, dismissToast, setToastPaused, modalOpen: modalCount > 0, registerModal, storageError, add, applyCoupon, checkout,
     support, openSupport: (panel, folio = "") => { setCartOpen(false); setSupport({ panel, folio }) }, closeSupport: () => setSupport(null),
     quantity: (id, amount) => { update(latest => ({ ...latest, cart: setQuantity(latest.cart, id, amount) })) },
     clear: () => { update(latest => ({ ...latest, cart: [], coupon: "" })) },

@@ -8,6 +8,7 @@ import { catalogImage } from "../data/catalog-images"
 import BundleArt from "./BundleArt"
 import { AddToCartButton } from "./shop/ShopButtons"
 import ShopToast from "./shop/ShopToast"
+import { useShop } from "../store/ShopContext"
 import { inquiryHref, policyLabels, type CatalogItem } from "../data/catalog"
 
 type Props = {
@@ -31,6 +32,12 @@ export default function ProductDialog({
   const index = items.findIndex((item) => item.id === selectedId)
   const item = index >= 0 ? items[index] : null
   const open = item !== null
+  const { registerModal } = useShop()
+
+  useEffect(() => {
+    if (!open) return
+    return registerModal()
+  }, [open, registerModal])
 
   useEffect(() => {
     const node = dialog.current

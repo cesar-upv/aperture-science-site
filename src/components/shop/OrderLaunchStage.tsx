@@ -35,7 +35,7 @@ export default function OrderLaunchStage({ order }: { order: Order }) {
 
   useEffect(() => {
     if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2200)
+    const timer = window.setTimeout(() => setCopied(false), 2000)
     return () => clearTimeout(timer)
   }, [copied])
 
@@ -69,15 +69,15 @@ export default function OrderLaunchStage({ order }: { order: Order }) {
         <button
           type="button"
           className={`launch-folio-copy${copied ? " is-copied" : ""}`}
+          data-copied={copied ? "true" : undefined}
           onClick={handleCopy}
           aria-label={`Copiar folio ${order.id}`}
-          title="Clic para copiar el folio"
+          title="Copiar folio"
         >
-          <strong>{order.id}</strong>
-          <span className="launch-copy-pill">
-            <LineIcon name={copied ? "check" : "copy"} size={15} />
-            <span>{copied ? "Copiado" : "Copiar"}</span>
+          <span className="launch-copy-icon" aria-hidden="true">
+            <LineIcon name={copied ? "check" : "copy"} size={18} />
           </span>
+          <strong>{order.id}</strong>
         </button>
       </div>
     </div>

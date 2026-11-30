@@ -59,7 +59,9 @@ test("el pedido estándar genera folio, comprobante y permite rastrear el mismo 
   const folio = (await page.locator(".launch-final strong").textContent())?.trim() ?? ""
   expect(folio).toMatch(/^AP-/)
   await page.getByRole("button", { name: new RegExp(`Copiar folio ${folio}`) }).click()
-  await expect(page.locator(".launch-folio-copy")).toContainText("Copiado")
+  await expect(page.locator(".launch-folio-copy")).toHaveAttribute("data-copied", "true")
+  await expect(page.locator(".shop-toast")).toHaveCount(1)
+  await expect(page.locator(".shop-toast-dialog .shop-toast")).toBeVisible()
   await page.getByRole("button", { name: "Ver e imprimir comprobante" }).click()
   await expect(page.locator("dialog[open] .shop-receipt")).toContainText(folio)
   await page.locator("dialog[open] .shop-close").click()
@@ -175,8 +177,16 @@ test("áreas y cultura son interactivas, galería navega y soporte flotante regi
   await page.getByRole("button", { name: "Consultar este folio" }).click()
   await expect(page.locator(".post-ticket-result")).toContainText(careFolio)
   await page.locator("dialog[open] .shop-close").click()
+  await page.evaluate(() => {
+    ;(window as unknown as Record<string, boolean>).__spaAlive = true
+  })
   await page.locator(".nav-catalog-link").click()
   await page.waitForURL(/catalogo\.html/)
   await expect(page.getByRole("heading", { name: /El futuro está en catálogo/ })).toBeVisible()
+  expect(
+    await page.evaluate(
+      () => (window as unknown as Record<string, boolean>).__spaAlive === true,
+    ),
+  ).toBe(true)
   expect(errors).toEqual([])
 })
