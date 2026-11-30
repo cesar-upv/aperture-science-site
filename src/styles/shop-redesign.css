@@ -518,6 +518,13 @@
   color: var(--ink-muted);
 }
 
+.checkout-payment-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
 .checkout-payment-grid {
   display: grid;
   gap: 10px;

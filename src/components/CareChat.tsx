@@ -247,6 +247,7 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
 
       {menuOpen && (
         <div
+          id="chat-quick-menu"
           className="chat-menu-sheet"
           role="region"
           aria-label="Opciones rápidas de soporte"
@@ -293,6 +294,7 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
           type="button"
           className={`chat-menu-toggle${menuOpen ? " is-active" : ""}`}
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? "chat-quick-menu" : undefined}
           aria-label="Ver temas y acciones rápidas"
           title="Temas y acciones rápidas"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -304,11 +306,21 @@ export default function CareChat({ onClose }: { onClose?: () => void }) {
         </label>
         <input
           id="care-chat-input"
+          name="message"
           type="text"
           value={draft}
           maxLength={240}
+          enterKeyHint="send"
           placeholder="Escribe tu consulta…"
           onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Enter" &&
+              (event.nativeEvent.isComposing || event.keyCode === 229)
+            ) {
+              event.preventDefault()
+            }
+          }}
         />
         <button
           type="submit"

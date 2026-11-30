@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent } from "react"
 import type { Order } from "../../store/commerce"
 import { useShop, type SupportPanel } from "../../store/ShopContext"
 import ShopDialog from "./ShopDialog"
@@ -26,6 +27,20 @@ export default function PostSalePanel({
 }) {
   const { support, closeSupport, openSupport, state } = useShop()
   const activeTab: PortalTab = support ? activeTabFor(support.panel) : "tracking"
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = -1
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % portalTabs.length
+    else if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + portalTabs.length) % portalTabs.length
+    else if (event.key === "Home") nextIndex = 0
+    else if (event.key === "End") nextIndex = portalTabs.length - 1
+    if (nextIndex === -1) return
+    event.preventDefault()
+    openSupport(portalTabs[nextIndex].id)
+    tabRefs.current[nextIndex]?.focus()
+  }
 
   return (
     <ShopDialog
@@ -42,16 +57,23 @@ export default function PostSalePanel({
             role="tablist"
             aria-label="Secciones de postventa"
           >
-            {portalTabs.map((tab) => {
+            {portalTabs.map((tab, index) => {
               const selected = activeTab === tab.id
               return (
                 <button
                   key={tab.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node
+                  }}
+                  id={`post-tab-${tab.id}`}
                   type="button"
                   role="tab"
+                  tabIndex={selected ? 0 : -1}
                   aria-selected={selected}
+                  aria-controls={`post-panel-${tab.id}`}
                   className="post-portal-tab"
                   onClick={() => openSupport(tab.id)}
+                  onKeyDown={(event) => onTabKeyDown(event, index)}
                 >
                   <span>{tab.label}</span>
                   {tab.id === "orders" && state.orders.length > 0 && (
@@ -66,11 +88,10 @@ export default function PostSalePanel({
 
           <div
             key={activeTab}
+            id={`post-panel-${activeTab}`}
             className="post-portal-stage"
             role="tabpanel"
-            aria-label={
-              portalTabs.find((tab) => tab.id === activeTab)?.label
-            }
+            aria-labelledby={`post-tab-${activeTab}`}
           >
             {activeTab === "tracking" && (
               <OrderTracker

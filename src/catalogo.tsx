@@ -55,7 +55,7 @@ export function CatalogPage() {
         <div className="scroll-progress" aria-hidden="true">
           <span className="scroll-progress-bar" />
         </div>
-        <nav className="wrap nav-bar" aria-label="Navegación del catálogo">
+        <nav className="wrap nav-bar" aria-label="Catálogo">
           <a
             href="./index.html#inicio"
             className="brand-link"
@@ -109,6 +109,7 @@ export function CatalogPage() {
         <section
           className="catalog-section"
           id="productos"
+          tabIndex={-1}
           aria-labelledby="catalog-title"
         >
           <div className="wrap">
@@ -120,7 +121,10 @@ export function CatalogPage() {
               </p>
             </div>
 
-            <div className="catalog-toolbar">
+            <search
+              className="catalog-toolbar"
+              aria-label="Buscar y filtrar catálogo"
+            >
               <div
                 className="segmented catalog-filters"
                 role="group"
@@ -151,9 +155,14 @@ export function CatalogPage() {
                   <span>Buscar</span>
                   <input
                     id="catalog-search"
+                    name="q"
                     type="search"
                     value={search}
                     maxLength={120}
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="search"
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Nombre o categoría"
                   />
@@ -163,6 +172,7 @@ export function CatalogPage() {
                   <span>Ordenar</span>
                   <select
                     id="catalog-sort"
+                    name="sort"
                     value={sort}
                     onChange={(event) => setSort(event.target.value as Sort)}
                   >
@@ -172,7 +182,7 @@ export function CatalogPage() {
                   </select>
                 </label>
               </div>
-            </div>
+            </search>
 
             <p className="catalog-count" aria-live="polite">
               Mostrando {visible.length} de {catalog.length} opciones

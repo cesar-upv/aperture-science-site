@@ -152,7 +152,9 @@ export default function FeedbackForm() {
           <label htmlFor="fb-name">Nombre completo</label>
           <input
             id="fb-name"
+            name="name"
             autoComplete="name"
+            enterKeyHint="next"
             required
             value={request.name}
             onChange={(e) => update("name", e.target.value)}
@@ -170,8 +172,14 @@ export default function FeedbackForm() {
           <label htmlFor="fb-email">Correo electrónico</label>
           <input
             id="fb-email"
+            name="email"
             type="email"
+            inputMode="email"
             autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             required
             value={request.email}
             onChange={(e) => update("email", e.target.value)}
@@ -191,6 +199,7 @@ export default function FeedbackForm() {
           </label>
           <select
             id="fb-product"
+            name="product"
             value={request.product}
             onChange={(e) => update("product", e.target.value)}
           >
@@ -209,6 +218,11 @@ export default function FeedbackForm() {
           </label>
           <input
             id="fb-order"
+            name="order"
+            autoCorrect="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            enterKeyHint="next"
             placeholder="Ej. AS-104582"
             value={request.order}
             onChange={(e) => update("order", e.target.value)}
@@ -219,6 +233,7 @@ export default function FeedbackForm() {
           <label htmlFor="fb-message">Cuéntanos qué pasó o qué propones</label>
           <textarea
             id="fb-message"
+            name="message"
             rows={4}
             required
             maxLength={1000}

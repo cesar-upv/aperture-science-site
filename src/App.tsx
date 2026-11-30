@@ -21,7 +21,7 @@ export default function App() {
   return (
     <div className="aperture-site">
       <Navigation />
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1}>
         <Hero />
         <Product />
         <PortalDemo />

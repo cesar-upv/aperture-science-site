@@ -91,7 +91,7 @@ export default function OrgSection() {
                   Explora cada departamento y las unidades especializadas que lo integran.
                 </p>
               </div>
-              <div className="carousel-arrows" aria-label="Navegar áreas">
+              <div className="carousel-arrows" role="group" aria-label="Navegar áreas">
                 <button
                   type="button"
                   className="carousel-btn"
@@ -270,7 +270,7 @@ export default function OrgSection() {
                   <span className="culture-stage-step tabular">
                     Principio {activeCulture + 1} de {webContent.culture.length}
                   </span>
-                  <div className="carousel-arrows" aria-label="Navegar forma de trabajar">
+                  <div className="carousel-arrows" role="group" aria-label="Navegar forma de trabajar">
                     <button
                       type="button"
                       className="carousel-btn carousel-btn-dark"

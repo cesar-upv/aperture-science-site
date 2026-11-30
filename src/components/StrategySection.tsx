@@ -113,7 +113,7 @@ export default function StrategySection() {
             </figure>
           </div>
 
-          <div className="foda-matrix" aria-label="Análisis FODA de Aperture Science">
+          <div className="foda-matrix" role="group" aria-label="Análisis FODA de Aperture Science">
             {swot.map((group) => (
               <article
                 className={`foda-quadrant foda-${group.id}`}

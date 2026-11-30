@@ -10,6 +10,7 @@ export default function Hero() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (reduced.matches) return
     const timer = window.setInterval(() => {
+      if (document.hidden) return
       setPortal((current) => (current === "blue" ? "orange" : "blue"))
     }, 4800)
     return () => clearInterval(timer)
@@ -33,7 +34,12 @@ export default function Hero() {
           <div className="hero-visual">
             <div className="hero-portal-orbit" aria-hidden="true" />
             <div className="hero-portal-aperture" aria-hidden="true">
-              <img src={chamber} alt="" />
+              <img
+                src={chamber}
+                alt=""
+                fetchPriority="low"
+                decoding="async"
+              />
               <span className="hero-portal-sheen" />
             </div>
 

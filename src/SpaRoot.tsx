@@ -26,6 +26,7 @@ export default function SpaRoot() {
   const [transitionDir, setTransitionDir] = useState<PortalDirection | null>(
     null,
   )
+  const [routeAnnouncement, setRouteAnnouncement] = useState("")
   const pendingRef = useRef<PendingNav | null>(null)
   const pendingHashRef = useRef<string | null>(null)
   const navigatingRef = useRef(false)
@@ -34,10 +35,18 @@ export default function SpaRoot() {
   useSmoothScroll(route)
 
   useEffect(() => {
-    document.title =
-      route === "catalog"
-        ? "Catálogo | Aperture Science"
-        : "Aperture Science | Más allá de lo posible"
+    const isCatalog = route === "catalog"
+    document.title = isCatalog
+      ? "Catálogo | Aperture Science"
+      : "Aperture Science | Más allá de lo posible"
+    const metaDesc = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]',
+    )
+    if (metaDesc) {
+      metaDesc.content = isCatalog
+        ? "Catálogo de productos y servicios de Aperture Science: dispositivos, seguridad, compuestos y soluciones corporativas."
+        : "Aperture Science: tecnología de portales, investigación y desarrollo. Conoce nuestra estrategia, organización y compromiso con la innovación."
+    }
   }, [route])
 
   const applyScrollTarget = useCallback((hash: string) => {
@@ -61,6 +70,11 @@ export default function SpaRoot() {
     const targetHash = pendingHashRef.current ?? window.location.hash
     pendingHashRef.current = null
     applyScrollTarget(targetHash)
+    setRouteAnnouncement(
+      route === "catalog"
+        ? "Vista cambiada a Catálogo de Aperture Science."
+        : "Vista cambiada a Inicio de Aperture Science.",
+    )
   }, [route, applyScrollTarget])
 
   // Handle browser back/forward cleanly
@@ -165,6 +179,14 @@ export default function SpaRoot() {
 
   return (
     <ShopProvider>
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {routeAnnouncement}
+      </div>
       {route === "catalog" ? <CatalogPage /> : <App />}
       <ShopUI />
       <FloatingChat />

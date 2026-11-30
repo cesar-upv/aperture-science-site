@@ -76,25 +76,31 @@ export default function OrderTracker({
 
   return (
     <section className="post-tracker" aria-label="Seguimiento por folio">
-      <form className="post-lookup post-lookup-unified" onSubmit={submit}>
-        <label htmlFor="order-tracking-folio">
-          Folio de pedido o atención
-        </label>
-        <div>
-          <input
-            id="order-tracking-folio"
-            required
-            maxLength={80}
-            placeholder="Ingresa tu folio (AP-…, QJA-…, REC-… o SUG-…)"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            autoCapitalize="characters"
-          />
-          <button type="submit" className="button button-blue button-small">
-            Consultar
-          </button>
-        </div>
-      </form>
+      <search>
+        <form className="post-lookup post-lookup-unified" onSubmit={submit}>
+          <label htmlFor="order-tracking-folio">
+            Folio de pedido o atención
+          </label>
+          <div>
+            <input
+              id="order-tracking-folio"
+              name="folio"
+              required
+              maxLength={80}
+              placeholder="Ingresa tu folio (AP-…, QJA-…, REC-… o SUG-…)"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
+            />
+            <button type="submit" className="button button-blue button-small">
+              Consultar
+            </button>
+          </div>
+        </form>
+      </search>
 
       {recentFolios.length > 0 && (
         <div className="post-recent-bar">

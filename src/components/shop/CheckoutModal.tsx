@@ -95,6 +95,9 @@ export default function CheckoutModal({
     if (!accepted) {
       playSound("error")
       setFormError("Confirma que revisaste las condiciones de compra.")
+      form.current
+        ?.querySelector<HTMLInputElement>('input[name="accepted"]')
+        ?.focus()
       return
     }
     submitting.current = true
@@ -120,10 +123,13 @@ export default function CheckoutModal({
     options: {
       type?: string
       maxLength?: number
-      inputMode?: "numeric"
+      inputMode?: "numeric" | "email"
+      autoComplete: string
+      enterKeyHint?: "next" | "done"
+      noCorrection?: boolean
       wide?: boolean
       placeholder?: string
-    } = {},
+    },
   ) => (
     <label
       className={`shop-field${options.wide ? " shop-field-wide" : ""}`}
@@ -139,8 +145,12 @@ export default function CheckoutModal({
         maxLength={options.maxLength ?? 120}
         type={options.type ?? "text"}
         inputMode={options.inputMode}
+        enterKeyHint={options.enterKeyHint ?? "next"}
         placeholder={options.placeholder}
-        autoComplete="off"
+        autoComplete={options.autoComplete}
+        autoCorrect={options.noCorrection ? "off" : undefined}
+        autoCapitalize={options.noCorrection ? "none" : undefined}
+        spellCheck={options.noCorrection ? false : undefined}
         aria-invalid={!!errors[key]}
         aria-describedby={errors[key] ? `checkout-${key}-error` : undefined}
         onChange={(event) => {
@@ -196,9 +206,15 @@ export default function CheckoutModal({
                   <h3>Datos de contacto</h3>
                 </header>
                 <div className="shop-fields">
-                  {field("name", "Nombre", { placeholder: "Nombre y apellido" })}
+                  {field("name", "Nombre", {
+                    autoComplete: "name",
+                    placeholder: "Nombre y apellido",
+                  })}
                   {field("email", "Correo electrónico", {
                     type: "email",
+                    inputMode: "email",
+                    autoComplete: "email",
+                    noCorrection: true,
                     maxLength: 180,
                     placeholder: "nombre@empresa.com",
                   })}
@@ -215,6 +231,7 @@ export default function CheckoutModal({
                   <span>Método de entrega</span>
                   <select
                     id="checkout-shipping"
+                    name="shipping"
                     value={shipping}
                     onChange={(event) => {
                       setShipping(event.target.value as ShippingMethod)
@@ -232,14 +249,20 @@ export default function CheckoutModal({
                 {needsAddress ? (
                   <div className="shop-fields">
                     {field("address", "Calle y número", {
+                      autoComplete: "street-address",
                       maxLength: 220,
                       wide: true,
                       placeholder: "Calle, número exterior e interior",
                     })}
-                    {field("city", "Ciudad", { placeholder: "Ciudad o municipio" })}
+                    {field("city", "Ciudad", {
+                      autoComplete: "address-level2",
+                      placeholder: "Ciudad o municipio",
+                    })}
                     {field("postalCode", "Código postal", {
+                      autoComplete: "postal-code",
                       maxLength: 5,
                       inputMode: "numeric",
+                      enterKeyHint: "done",
                       placeholder: "00000",
                     })}
                   </div>
@@ -274,29 +297,32 @@ export default function CheckoutModal({
                   <span className="checkout-step-num tabular">03</span>
                   <h3>Método de pago</h3>
                 </header>
-                <div className="checkout-payment-grid">
-                  {paymentOptions.map((option) => (
-                    <label
-                      className={`checkout-payment-card${payment === option.id ? " is-selected" : ""}`}
-                      key={option.id}
-                    >
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={option.id}
-                        checked={payment === option.id}
-                        onChange={() => setPayment(option.id)}
-                      />
-                      <span className="checkout-payment-icon" aria-hidden="true">
-                        <LineIcon name={option.icon} size={18} />
-                      </span>
-                      <span className="checkout-payment-copy">
-                        <strong>{option.label}</strong>
-                        <small>{option.hint}</small>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                <fieldset className="checkout-payment-fieldset">
+                  <legend className="sr-only">Método de pago</legend>
+                  <div className="checkout-payment-grid">
+                    {paymentOptions.map((option) => (
+                      <label
+                        className={`checkout-payment-card${payment === option.id ? " is-selected" : ""}`}
+                        key={option.id}
+                      >
+                        <input
+                          type="radio"
+                          name="payment"
+                          value={option.id}
+                          checked={payment === option.id}
+                          onChange={() => setPayment(option.id)}
+                        />
+                        <span className="checkout-payment-icon" aria-hidden="true">
+                          <LineIcon name={option.icon} size={18} />
+                        </span>
+                        <span className="checkout-payment-copy">
+                          <strong>{option.label}</strong>
+                          <small>{option.hint}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </section>
             </div>
 
@@ -346,8 +372,13 @@ export default function CheckoutModal({
                 <label className="shop-radio checkout-consent">
                   <input
                     type="checkbox"
+                    name="accepted"
                     checked={accepted}
-                    onChange={(event) => setAccepted(event.target.checked)}
+                    aria-invalid={!accepted && !!formError}
+                    onChange={(event) => {
+                      setAccepted(event.target.checked)
+                      if (event.target.checked) setFormError("")
+                    }}
                   />
                   <span>
                     He revisado las condiciones de compra y entrega de los

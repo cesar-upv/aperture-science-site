@@ -60,7 +60,7 @@ export default function Navigation() {
         <div className="scroll-progress" aria-hidden="true">
           <span className="scroll-progress-bar" />
         </div>
-        <nav className="wrap nav-bar" aria-label="Navegación principal">
+        <nav className="wrap nav-bar" aria-label="Principal">
           <a
             href="#inicio"
             className="brand-link"

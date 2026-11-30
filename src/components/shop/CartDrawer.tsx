@@ -170,17 +170,22 @@ export default function CartDrawer({
               <div>
                 <input
                   id="shop-coupon"
+                  name="coupon"
                   value={code}
                   maxLength={30}
                   onChange={(event) => setCode(event.target.value)}
                   placeholder="APERTURE10"
                   autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  aria-describedby="shop-coupon-hint"
                 />
                 <button type="submit" className="shop-secondary">
                   Aplicar
                 </button>
               </div>
-              <small>
+              <small id="shop-coupon-hint">
                 Prueba APERTURE10 (10%) o CAKE20 (20%). Un cupón por compra,
                 sobre el precio vigente.
               </small>

@@ -69,11 +69,7 @@ export default function CustomerCare() {
 
         <CareTools />
 
-        <div
-          className="care-feedback"
-          id="quejas"
-          aria-labelledby="feedback-title"
-        >
+        <div className="care-feedback" id="quejas">
           <div className="care-feedback-copy">
             <h3 id="feedback-title">Atención a quejas y sugerencias.</h3>
             <p>

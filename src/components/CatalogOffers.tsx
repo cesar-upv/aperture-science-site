@@ -65,7 +65,13 @@ export default function CatalogOffers({ onOpen }: { onOpen: (id: string) => void
 
         <article className="offer-flash" aria-labelledby="offer-flash-title">
           <div className="offer-flash-media">
-            <img src={catalogImage(flashDeal)} alt="" loading="lazy" />
+            <img
+              src={catalogImage(flashDeal)}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
           <div className="offer-flash-copy">
             <span className="offer-type-label">
