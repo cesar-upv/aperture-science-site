@@ -35,10 +35,9 @@ float easeInOutCubic(float t) {
   return 1.0 - (u * u * u) * 0.5;
 }
 
-float easeOutQuart(float t) {
+float easeOutCubic(float t) {
   float u = 1.0 - t;
-  float u2 = u * u;
-  return 1.0 - u2 * u2;
+  return 1.0 - u * u * u;
 }
 
 // Subtle high-frequency plasma shimmer around the crisp Aperture oval perimeter
@@ -132,7 +131,7 @@ void main() {
   } else {
     // PHASE 2: Exit Paired Portal (opens cleanly from center in paired opposite color)
     float localT = clamp((u_progress - 0.5) * 2.0, 0.0, 1.0);
-    float eased = easeOutQuart(localT);
+    float eased = easeOutCubic(localT);
 
     float oval = smoothstep(0.0, 0.58, eased);
     vec2 p = vec2(uv.x * mix(1.36, 1.0, oval), uv.y * mix(0.84, 1.0, oval));
@@ -158,7 +157,7 @@ void main() {
     vec3 interior = tunnelInterior(uv, u_time, u_enterColor, u_exitColor, 0.5 + localT * 0.5);
     vec3 rimGlow = u_exitColor * (corona * 1.35 * arc + outerBloom) + u_exitCore * (filament * 1.9);
 
-    float fadeOut = 1.0 - smoothstep(0.90, 1.0, localT);
+    float fadeOut = 1.0 - smoothstep(0.82, 1.0, localT);
     vec3 finalCol = clamp((interior * veil + rimGlow) * fadeOut, 0.0, 1.0);
     float rimEnergy = max(rimGlow.r, max(rimGlow.g, rimGlow.b));
     float alpha = clamp(max(veil, rimEnergy) * fadeOut, 0.0, 1.0);
@@ -246,7 +245,7 @@ export default function PortalTransition({
     if (!direction) return
 
     playSound("portal")
-    const totalDuration = 860
+    const totalDuration = 1280
     let swapped = false
 
     const canvas = canvasRef.current

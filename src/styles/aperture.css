@@ -4343,7 +4343,7 @@
 /* Pure-CSS Fallback when WebGL is unavailable */
 .portal-transition.is-fallback {
   background: radial-gradient(circle at center, #081220 0%, #050a12 72%);
-  animation: portal-fallback-cycle 860ms var(--ease-in-out) forwards;
+  animation: portal-fallback-cycle 1280ms var(--ease-in-out) forwards;
 }
 
 .portal-transition-ring {
@@ -4355,7 +4355,7 @@
   box-shadow:
     0 0 42px var(--blue-glow),
     inset 0 0 34px var(--blue-glow);
-  animation: portal-ring-pulse 860ms var(--ease-in-out) forwards;
+  animation: portal-ring-pulse 1280ms var(--ease-in-out) forwards;
 }
 
 .portal-transition.is-to-home .portal-transition-ring {
