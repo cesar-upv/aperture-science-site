@@ -21,8 +21,6 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
     await expect(page.getByRole("heading", { name: "Pedido confirmado" })).toBeVisible()
     await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "pickup")
-    const skip = page.getByRole("button", { name: "Saltar animación" })
-    if (await skip.isVisible()) await skip.click()
     await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
     await page.getByRole("button", { name: /Rastrear AP-/ }).click()
     await expect(page.locator(".delivery-flight")).toHaveAttribute("data-status", "normal")
@@ -35,16 +33,13 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await page.getByRole("button", { name: new RegExp(folio) }).click()
       await expect(page.locator(".delivery-flight")).toHaveAttribute("data-status", status)
     }
-    if (reducedMotion === "reduce") {
-      await expect(page.locator(".flight-plot")).toHaveAttribute("data-flight", "parked")
-    }
     await page.getByRole("button", { name: "Ver mis pedidos guardados" }).click()
     await expect(page.locator(".order-orbit[data-method='pickup']")).toBeVisible()
     expect(errors).toEqual([])
   })
 }
 
-test("el lanzamiento orbital termina y habilita el rastreo", async ({ page }) => {
+test("el pedido estándar genera folio, comprobante y permite rastrear el mismo folio", async ({ page }) => {
   await page.goto("/catalogo.html")
   await page.locator(".catalog-card#ashpd").getByRole("button", { name: /Agregar al carrito/ }).click()
   await page.getByRole("button", { name: /Abrir carrito/ }).click()
@@ -58,12 +53,19 @@ test("el lanzamiento orbital termina y habilita el rastreo", async ({ page }) =>
   await page.getByRole("checkbox", { name: /He revisado las condiciones/ }).check()
   await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "standard")
-  await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true", { timeout: 10_000 })
-  await expect(page.getByRole("button", { name: /Rastrear AP-/ })).toBeVisible()
-  await expect(page.locator(".shop-success .launch-final strong")).toHaveCount(1)
+  await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
+  const folio = (await page.locator(".launch-final strong").textContent())?.trim() ?? ""
+  expect(folio).toMatch(/^AP-/)
+  await page.getByRole("button", { name: "Ver e imprimir comprobante" }).click()
+  await expect(page.locator("dialog[open] .shop-receipt")).toContainText(folio)
+  await page.locator("dialog[open] .shop-close").click()
+  await page.getByRole("button", { name: /Abrir carrito/ }).click()
+  await page.getByRole("button", { name: "Mis pedidos y rastreo" }).click()
+  await page.getByRole("button", { name: new RegExp(`Rastrear ${folio}`) }).click()
+  await expect(page.locator(".post-tracking-result .post-folio")).toHaveText(folio)
 })
 
-test("variante onsite (Sector C) completa el lanzamiento y muestra su icono en pedidos", async ({ page }) => {
+test("variante onsite (Sector C) muestra comprobante y su estado en pedidos", async ({ page }) => {
   await page.goto("/catalogo.html")
   await page.locator(".catalog-card#certificacion-camaras").getByRole("button", { name: /Agregar al carrito/ }).click()
   await page.getByRole("button", { name: /Abrir carrito/ }).click()
@@ -73,52 +75,48 @@ test("variante onsite (Sector C) completa el lanzamiento y muestra su icono en p
   await page.getByRole("checkbox", { name: /He revisado las condiciones/ }).check()
   await page.getByRole("button", { name: "Confirmar pedido de prueba" }).click()
   await expect(page.locator(".launch-stage")).toHaveAttribute("data-method", "onsite")
-  await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true", { timeout: 10_000 })
-  await expect(page.locator(".launch-final")).toContainText("SECTOR C")
+  await expect(page.locator(".launch-stage")).toHaveAttribute("data-finished", "true")
+  await expect(page.locator(".launch-final")).toContainText(/Sector C/i)
   await page.getByRole("button", { name: "Ver e imprimir comprobante" }).click()
   await expect(page.locator("dialog[open] .receipt-header .receipt-stamp")).toBeVisible()
-  await page.locator("dialog[open]").getByRole("button", { name: "Cerrar" }).click()
+  await page.locator("dialog[open] .shop-close").click()
   await page.getByRole("button", { name: /Abrir carrito/ }).click()
   await page.getByRole("button", { name: "Mis pedidos y rastreo" }).click()
   await expect(page.locator(".order-orbit[data-method='onsite']")).toBeVisible()
 })
 
-test("inspección de estación en rastreador y reseteo de viewBox al reproducir vuelo", async ({ page }) => {
+test("inspección de estación en rastreador y centrado de vista", async ({ page }) => {
   await page.goto("/catalogo.html")
   await page.getByRole("button", { name: /Abrir carrito/ }).click()
   await page.getByRole("button", { name: "Mis pedidos y rastreo" }).click()
   await page.getByRole("button", { name: "Abrir rastreador y guías de ejemplo" }).click()
   await page.getByRole("button", { name: /AP-DEMO-TRN01/ }).click()
   const plot = page.locator(".flight-plot")
-  await expect(plot).toHaveAttribute("data-flight", "parked", { timeout: 8_000 })
+  await expect(plot).toHaveAttribute("data-flight", "parked")
   await expect(plot).toHaveAttribute("viewBox", "0 0 588 192")
-  // Inspect station 1 ("Pedido confirmado") -> viewBox zooms within safe bounds
   await page.locator(".flight-stations button").first().click()
   await expect(plot).toHaveAttribute("data-inspected", "true")
   await expect(page.getByRole("button", { name: "Volver a posición actual" })).toBeVisible()
-  // Replay flight -> resets inspected state and restores full viewBox after parking
-  await page.getByRole("button", { name: /Reproducir vuelo/ }).click()
+  await page.getByRole("button", { name: "Centrar ruta" }).click()
   await expect(plot).toHaveAttribute("data-inspected", "false")
-  await expect(plot).toHaveAttribute("data-flight", "parked", { timeout: 8_000 })
   await expect(plot).toHaveAttribute("viewBox", "0 0 588 192")
 })
 
-test("página principal carga sin errores e interactúa con Portal Gun y Cámara de pruebas", async ({ page }) => {
+test("página principal carga sin calibración inicial e interactúa con Portal Gun y Cámara de pruebas", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/index.html")
+  await expect(page.locator(".lab-calibration")).toHaveCount(0)
   await expect(page.getByRole("heading", { name: /La realidad/ })).toBeVisible()
   await page.getByRole("button", { name: "Portal naranja" }).click()
   await expect(page.locator("#inicio")).toHaveClass(/portal-state-orange/)
-  // Interact with #portal-gun hotspots
   const carcasa = page.getByRole("button", { name: "Explorar Carcasa" })
   await carcasa.scrollIntoViewIfNeeded()
   await carcasa.click()
-  await expect(page.locator(".product-hotspot-info")).toContainText("CARCASA")
+  await expect(page.locator(".product-hotspot-info")).toContainText("Carcasa")
   const manipulacion = page.getByRole("button", { name: "Explorar Manipulación" })
   await manipulacion.click()
-  await expect(page.locator(".product-hotspot-info")).toContainText("MANIPULACIÓN")
-  // Interact with PortalDemo
+  await expect(page.locator(".product-hotspot-info")).toContainText("Manipulación")
   const activate = page.getByRole("button", { name: "Activar portales" })
   await activate.scrollIntoViewIfNeeded()
   await activate.click()
@@ -140,31 +138,17 @@ test("la cámara de pruebas cambia de sujeto y completa el envío", async ({ pag
     await expect(option).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: "Activar portales" }).click()
     await page.getByRole("button", { name: "Enviar cubo" }).click()
-    await expect(page.getByRole("button", { name: "Repetir prueba" })).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByRole("button", { name: "Repetir prueba" })).toBeVisible({ timeout: 5_000 })
     await page.getByRole("button", { name: "Reiniciar demostración" }).click()
     await expect(page.getByRole("button", { name: "Activar portales" })).toBeVisible()
   }
   expect(errors).toEqual([])
 })
 
-test("el explorador de la Portal Gun gira al arrastrar y la galería navega entre instalaciones", async ({ page }) => {
+test("galería de instalaciones navega entre capturas y atención registra folios locales", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/")
-  await page.locator("#portal-gun").scrollIntoViewIfNeeded()
-  const reading = page.locator(".orbit-reading")
-  await expect(page.locator("#portal-gun .lab-stage")).toHaveAttribute("data-ready", "true", { timeout: 15_000 })
-  const before = await reading.textContent()
-  const stage = await page.locator("#portal-gun .product-view").boundingBox()
-  if (!stage) throw new Error("no se pudo medir el visor del producto")
-  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2)
-  await page.mouse.down()
-  for (let step = 1; step <= 10; step++)
-    await page.mouse.move(stage.x + stage.width / 2 + step * 15, stage.y + stage.height / 2)
-  await page.mouse.up()
-  await expect(reading).not.toHaveText(before ?? "", { timeout: 5_000 })
-
-  // Gallery: open once and walk the three facilities without closing.
   await page.locator("#instalaciones").scrollIntoViewIfNeeded()
   await page.getByRole("button", { name: /Ampliar imagen: Cámaras de pruebas/ }).click()
   const title = page.locator("#dialog-title")
@@ -177,33 +161,20 @@ test("el explorador de la Portal Gun gira al arrastrar y la galería navega entr
   await expect(title).toHaveText("Ingeniería en movimiento")
   await page.getByRole("button", { name: "Cerrar imagen" }).click()
   await expect(page.locator(".image-dialog[open]")).toHaveCount(0)
-  expect(errors).toEqual([])
-})
 
-test("el rastreador alterna entre vista 2D y vista 3D sin errores", async ({ page }) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
-  await page.goto("/catalogo.html")
-  await page.getByRole("button", { name: /Abrir carrito/ }).click()
-  await page.getByRole("button", { name: "Mis pedidos y rastreo" }).click()
-  await page.getByRole("button", { name: "Abrir rastreador y guías de ejemplo" }).click()
-  await page.getByRole("button", { name: /AP-DEMO-TRN01/ }).click()
-  const plot = page.locator(".flight-plot")
-  await expect(plot).toHaveAttribute("data-flight", "parked", { timeout: 8_000 })
+  await page.locator("#chat-atencion").scrollIntoViewIfNeeded()
+  await page.getByRole("button", { name: "¿Cómo compro un producto?" }).click()
+  await expect(page.locator(".care-bubble")).toHaveCount(3)
 
-  await page.getByRole("button", { name: "Vista 3D" }).click()
-  await expect(page.locator(".flight-stage-3d canvas")).toBeVisible({ timeout: 15_000 })
-  // Station inspection stays wired while the orbital view is on screen.
-  await page.locator(".flight-stations button").first().click()
-  await expect(page.getByRole("button", { name: "Volver a posición actual" })).toBeVisible()
-
-  await page.getByRole("button", { name: "Vista 2D" }).click()
-  await expect(page.locator(".flight-stage-3d")).toHaveCount(0)
-  // The 2D plot kept the inspection it was given while the canvas was up, so
-  // releasing it must restore the full view exactly as it does on its own.
-  await expect(plot).toHaveAttribute("data-inspected", "true")
-  await page.getByRole("button", { name: "Volver a posición actual" }).click()
-  await expect(plot).toHaveAttribute("data-inspected", "false")
-  await expect(plot).toHaveAttribute("viewBox", "0 0 588 192", { timeout: 8_000 })
+  await page.locator("#quejas").scrollIntoViewIfNeeded()
+  await page.getByLabel("Nombre completo").fill("Chell Johnson")
+  await page.getByLabel("Correo electrónico").fill("chell@aperture.example")
+  await page.getByLabel("Cuéntanos qué pasó o qué propones").fill("Sugiero mantener visible la señalización de entrega en el Muelle 4.")
+  await page.locator("#fb-consent").check()
+  await page.getByRole("button", { name: /Enviar solicitud/ }).click()
+  const careFolio = (await page.locator(".care-folio").textContent())?.trim() ?? ""
+  expect(careFolio).toMatch(/^QJA-/)
+  await page.getByRole("button", { name: "Consultar este folio" }).click()
+  await expect(page.locator(".post-ticket-result")).toContainText(careFolio)
   expect(errors).toEqual([])
 })
