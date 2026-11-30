@@ -47,7 +47,7 @@ export function ticketProgress(ticket: CareTicket, now = new Date()) {
   const age = Math.max(0, +now - Date.parse(ticket.createdAt)) / 86_400_000
   if (age >= 3) return { status: "Atendido", response: ticket.type === "sugerencia" ? "Registramos tu propuesta para la evaluación del equipo de desarrollo. Gracias por ayudarnos a mejorar." : "El equipo de atención revisó el caso. Consulta las condiciones del producto y usa el correo original con tu folio para solicitar la solución correspondiente." }
   if (age >= 1) return { status: "En revisión", response: "El equipo de atención está revisando los detalles del caso y las condiciones del producto. Conserva tu folio para la siguiente consulta." }
-  return { status: "Recibido", response: "Tu solicitud quedó registrada localmente. El siguiente paso simulado es la revisión del equipo de atención." }
+  return { status: "Recibido", response: "Tu solicitud quedó registrada en el sistema. Nuestro equipo de atención revisará el caso en las próximas 24 horas." }
 }
 
 export function findCareTicket(folio: string, tickets: CareTicket[], now = new Date()) {

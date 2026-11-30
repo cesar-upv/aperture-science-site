@@ -18,6 +18,7 @@ const paths = {
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
   bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
   send: "M3 11 21 3l-8 18-2-8z",
+  copy: "M9 9h10v10H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
 }
 
 export type IconName = keyof typeof paths

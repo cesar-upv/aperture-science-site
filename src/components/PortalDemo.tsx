@@ -1,176 +1,126 @@
-import { useState, useEffect, useRef } from "react"
-import LabStage, { type TestSubject } from "./LabStage"
+import { useEffect, useRef, useState } from "react"
 import { playSound } from "../utils/sound"
-import { Arrow, Icon, SectionLabel } from "./ui"
+import { Arrow } from "./ui"
 import companionCube from "../assets/companion-cube.webp"
-const subjects = [
-  { id: "cube", label: "Cubo de Compañía" },
-  { id: "gel", label: "Esfera de Gel Azul" },
-  { id: "turret", label: "Torreta Centinela" },
-] as const satisfies readonly { id: TestSubject; label: string }[]
+
+const steps = [
+  ["1", "Elige la superficie.", "Identifica una superficie compatible en la cámara."],
+  ["2", "Conecta dos puntos.", "Coloca los portales azul y naranja donde quieras conectar."],
+  ["3", "Cambia de perspectiva.", "Atraviesa cualquiera de los dos."],
+] as const
 
 export default function PortalDemo() {
-  const [phase, setPhase] = useState<"idle" | "ready" | "moving" | "arrived">(
-    "idle",
-  )
-  const [interactive, setInteractive] = useState(false)
-  const [subject, setSubject] = useState<TestSubject>("cube")
+  const [phase, setPhase] = useState<"idle" | "ready" | "moving" | "arrived">("idle")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current)
     },
     [],
   )
+
   function reset() {
     if (timer.current) clearTimeout(timer.current)
     setPhase("idle")
   }
+
   function advance() {
     playSound(phase === "ready" ? "teleport" : "portal")
-    if (phase === "idle") setPhase("ready")
-    else if (phase === "ready") {
+    if (phase === "idle") {
+      setPhase("ready")
+    } else if (phase === "ready") {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      if (reduced) {
+        setPhase("arrived")
+        return
+      }
       setPhase("moving")
-      timer.current = setTimeout(() => setPhase("arrived"), 1900)
-    } else if (phase === "arrived") setPhase("ready")
+      timer.current = setTimeout(() => setPhase("arrived"), 1380)
+    } else if (phase === "arrived") {
+      setPhase("ready")
+    }
   }
+
   const messages = {
-    idle: "Cámara en espera. Activa los portales para comenzar.",
+    idle: "Cámara en espera. Activa los portales cuando quieras iniciar la prueba.",
     ready: "Conexión establecida. El cubo está listo para atravesar.",
     moving: "Transferencia en curso…",
     arrived: "Prueba completada. El cubo ha llegado al otro lado.",
   }
+
+  const stateLabel =
+    phase === "idle"
+      ? "En espera"
+      : phase === "moving"
+        ? "En tránsito"
+        : "Conexión estable"
+
   return (
     <section
-      className="technology section-space"
+      className="section section-chamber"
       id="tecnologia"
       aria-labelledby="technology-title"
     >
       <div className="wrap">
-        <SectionLabel number="02" light>
-          MENOS TEORÍA. MÁS CIENCIA.
-        </SectionLabel>
-        <div className="section-heading">
-          <h2 id="technology-title">
-            Entenderlo es bueno.
-            <br />
-            <span>Atravesarlo, mejor.</span>
-          </h2>
-          <p>
-            Activa los portales y envía el cubo al otro lado.
-          </p>
+        <div className="section-header">
+          <h2 id="technology-title">Entenderlo es bueno. Atravesarlo, mejor.</h2>
+          <p>Activa los portales voluntariamente y envía el Cubo de Compañía al otro lado.</p>
         </div>
-        <div className={`demo-panel demo-${phase}`}>
-          <div className="demo-toolbar">
-            <span>
-              <i className="status-dot" /> CÁMARA DE PRUEBAS / INTERACTIVA
+
+        <div className={`demo-shell demo-${phase}`}>
+          <div className="demo-bar">
+            <span className="demo-bar-title">
+              Cámara de pruebas · Cubo de Compañía
             </span>
-            <div
-              className="demo-subjects"
-              role="group"
-              aria-label="Sujeto de prueba"
-            >
-              {subjects.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="demo-subject"
-                  aria-pressed={subject === item.id}
-                  onClick={() => {
-                    setSubject(item.id)
-                    playSound("press")
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <span className="demo-state">
-              {phase === "idle"
-                ? "EN ESPERA"
-                : phase === "moving"
-                  ? "EN TRÁNSITO"
-                  : "CONEXIÓN ESTABLE"}
-            </span>
+            <span className="demo-state-label">{stateLabel}</span>
           </div>
+
           <div
-            className="test-stage"
-            role={interactive && phase==="ready" ? "group" : "img"}
-            tabIndex={interactive && phase==="ready" ? 0 : undefined}
-            aria-describedby={interactive && phase==="ready" ? "surface-controls" : undefined}
-            aria-label={`Demostración esquemática de un cubo que cruza dos portales. ${messages[phase]}`}
+            className="demo-stage"
+            role="img"
+            aria-label={`Demostración esquemática del Cubo de Compañía cruzando dos portales conectados. ${messages[phase]}`}
           >
-            <div className="chamber-wall" />
-            <div className="chamber-floor" />
-            <div className="ceiling-light light-one" />
-            <div className="ceiling-light light-two" />
-            <div className="chamber-sign">
-              <span>02</span>
-              <Icon name="portals" />
-              <small>
-                PRUEBA DE
-                <br />
-                CONEXIÓN ESPACIAL
-              </small>
-            </div>
-            <div className="demo-portal demo-portal-blue">
-              <span />
-            </div>
-            <div className="demo-portal demo-portal-orange">
-              <span />
-            </div>
-            <div className="portal-label label-blue">
-              A <span>PORTAL AZUL</span>
-            </div>
-            <div className="portal-label label-orange">
-              B <span>PORTAL NARANJA</span>
-            </div>
-            <div className="transfer-line">
-              {Array.from({ length: 8 }, (_, i) => (
-                <span key={i} />
-              ))}
-            </div>
-            <img
-              className="demo-cube cube-start"
-              src={companionCube}
-              alt=""
-              loading="lazy"
-            />
-            <img
-              className="demo-cube cube-end"
-              src={companionCube}
-              alt=""
-              loading="lazy"
-            />
-            <LabStage
-              kind="chamber"
-              phase={phase}
-              subject={subject}
-              onAvailability={setInteractive}
-            />
-            {interactive && phase==="ready" && <span id="surface-controls" className="surface-controls">Toca un panel o usa las flechas para colocar los portales.</span>}
-            <span className="stage-note">
-              DEMOSTRACIÓN INTERACTIVA · CONEXIÓN BIDIRECCIONAL
+            <div className="demo-chamber-grid" aria-hidden="true" />
+            <div className="demo-chamber-floor" aria-hidden="true" />
+            <div className="demo-beam" aria-hidden="true" />
+            <div className="demo-portal demo-portal-blue" aria-hidden="true" />
+            <div className="demo-portal demo-portal-orange" aria-hidden="true" />
+
+            <span className="demo-portal-caption demo-portal-caption-blue" aria-hidden="true">
+              Portal azul
             </span>
+            <span className="demo-portal-caption demo-portal-caption-orange" aria-hidden="true">
+              Portal naranja
+            </span>
+
+            <div className="demo-subject-token demo-token-start" aria-hidden="true">
+              <img src={companionCube} alt="" loading="lazy" />
+            </div>
+            <div className="demo-subject-token demo-token-end" aria-hidden="true">
+              <img src={companionCube} alt="" loading="lazy" />
+            </div>
           </div>
-          <div className="demo-controls">
+
+          <div className="demo-footer-bar">
             <div className="demo-status">
-              <span className="mono">REGISTRO DE PRUEBA</span>
               <p aria-live="polite" role="status">
                 {messages[phase]}
               </p>
             </div>
             <div className="demo-buttons">
               <button
-                className="reset-button"
+                type="button"
+                className="button button-dark-outline button-small"
                 onClick={reset}
                 disabled={phase === "idle"}
                 aria-label="Reiniciar demostración"
               >
-                ↺
+                Reiniciar
               </button>
               <button
-                className="button button-orange"
+                type="button"
+                className="button button-orange button-small"
                 onClick={advance}
                 disabled={phase === "moving"}
               >
@@ -186,26 +136,13 @@ export default function PortalDemo() {
             </div>
           </div>
         </div>
-        <div className="steps">
-          {[
-            [
-              "01",
-              "Elige la superficie.",
-              "Identifica una superficie compatible en la cámara.",
-            ],
-            [
-              "02",
-              "Conecta dos puntos.",
-              "Coloca los portales azul y naranja donde quieras conectar.",
-            ],
-            [
-              "03",
-              "Cambia de perspectiva.",
-              "Atraviesa cualquiera de los dos.",
-            ],
-          ].map(([num, title, copy]) => (
-            <article key={num}>
-              <span className="step-number">{num}</span>
+
+        <div className="demo-steps">
+          {steps.map(([num, title, copy]) => (
+            <article className="demo-step" key={num}>
+              <span className="demo-step-num" aria-hidden="true">
+                {num}
+              </span>
               <div>
                 <h3>{title}</h3>
                 <p>{copy}</p>
@@ -213,8 +150,9 @@ export default function PortalDemo() {
             </article>
           ))}
         </div>
-        <p className="demo-footnote mono">
-          EL CUBO NO HA PRESENTADO QUEJAS. CONSIDERAMOS QUE ES UNA BUENA SEÑAL.
+
+        <p className="demo-footnote">
+          El cubo no ha presentado quejas. Consideramos que es una buena señal.
         </p>
       </div>
     </section>

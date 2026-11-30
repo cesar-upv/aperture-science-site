@@ -33,10 +33,10 @@ export function trackingForOrder(order: Order, now = new Date()): TrackingResult
   const times = [start, expedited ? new Date(+start + hour) : addBusinessDays(start, 1), expedited ? new Date(+start + 2 * hour) : addBusinessDays(start, 2), addBusinessDays(start, expedited ? 1 : 3), addBusinessDays(start, expedited ? 2 : 4)]
   const currentStep = Math.max(0, times.filter(time => +time <= +now).length - 1)
   const details = order.shippingMethod === "pickup"
-    ? ["Pedido registrado en este navegador.", "Verificación técnica y empaque del equipo.", "Equipo disponible en Muelle 4. Presenta tu folio de pedido.", "Validación del folio en el punto de recolección.", "Entrega al visitante registrada en la simulación."]
+    ? ["Pedido confirmado y registrado en el sistema.", "Verificación técnica y empaque del equipo.", "Equipo disponible en Muelle 4. Presenta tu folio de pedido.", "Validación del folio en el punto de recolección.", "Entrega al visitante confirmada en recepción."]
     : order.shippingMethod === "onsite"
-    ? ["Reserva registrada en este navegador.", "Preparación del servicio de certificación.", "Coordinación del traslado regional incluido.", "Recepción de participantes en Sector C.", "Servicio finalizado en la simulación."]
-    : ["Pedido registrado en este navegador.", "Validación del emisor y empaque especializado.", "Salida del Centro de Despacho con el transporte indicado en la ficha.", "La unidad de entrega está en el recorrido final.", "Entrega registrada en la simulación."]
+    ? ["Reserva confirmada y registrada en el sistema.", "Preparación del servicio de certificación.", "Coordinación del traslado regional incluido.", "Recepción de participantes en Sector C.", "Servicio finalizado y documentado."]
+    : ["Pedido confirmado y registrado en el sistema.", "Validación del emisor y empaque especializado.", "Salida del Centro de Despacho con el transporte indicado en la ficha.", "La unidad de entrega está en el recorrido final.", "Entrega confirmada en destino."]
   return {
     folio: order.id, source: "local", method: order.shippingMethod, steps, currentStep, status: currentStep === 4 ? "delivered" : "normal", estimatedAt: times[4].toISOString(),
     events: times.slice(0, currentStep + 1).map((time, index) => ({ at: time.toISOString(), title: steps[index], detail: details[index] })),
@@ -54,7 +54,7 @@ export function findTracking(folio: string, orders: Order[], now = new Date()): 
   const delivered = normalized === "AP-DEMO-ENT03"
   const currentStep = delayed ? 1 : delivered ? 4 : 2
   const start = new Date(+now - 5 * 24 * hour)
-  const events = deliverySteps.slice(0, currentStep + 1).map((title, index) => ({ at: new Date(+start + index * 24 * hour).toISOString(), title, detail: ["Pedido de ejemplo confirmado.", "Emisor revisado por el equipo técnico.", "Transporte especializado salió del Centro de Despacho.", "Unidad en el recorrido final.", "Recepción del equipo registrada."][index] }))
+  const events = deliverySteps.slice(0, currentStep + 1).map((title, index) => ({ at: new Date(+start + index * 24 * hour).toISOString(), title, detail: ["Pedido confirmado en el sistema.", "Emisor revisado por el equipo técnico.", "Transporte especializado salió del Centro de Despacho.", "Unidad en el recorrido final.", "Recepción del equipo registrada."][index] }))
   if (delayed) events.push({ at: new Date(+now - hour).toISOString(), title: "Calibración adicional", detail: "Se detectó una desviación menor en una cámara de pruebas. El emisor se recalibra antes de autorizar la salida; nueva fecha estimada disponible." })
   return { folio: normalized, source: "demo", method: "standard", steps: [...deliverySteps], currentStep, status: delayed ? "delayed" : delivered ? "delivered" : "normal", estimatedAt: delivered ? events[4].at : addBusinessDays(now, delayed ? 3 : 1).toISOString(), events, notice: "Guía de ejemplo. Todos los movimientos, fechas y entregas son simulados." }
 }

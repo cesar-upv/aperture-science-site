@@ -1,4 +1,3 @@
-import { SectionLabel } from "./ui"
 const faqs = [
   [
     "¿Qué es exactamente la Portal Gun?",
@@ -21,33 +20,24 @@ const faqs = [
     "Recursos Humanos selecciona y entrevista voluntarios. Para participar debes conocer las condiciones, completar tu expediente y dar tu consentimiento.",
   ],
 ]
+
 export default function FAQ() {
   return (
     <section
-      className="faq section-space"
+      className="section section-white"
       id="preguntas"
       aria-labelledby="faq-title"
     >
       <div className="wrap faq-layout">
-        <div>
-          <SectionLabel number="07">ANTES DE ENTRAR</SectionLabel>
-          <h2 id="faq-title">
-            Buenas
-            <br />
-            preguntas.
-          </h2>
-          <p>
-            La curiosidad es bienvenida.
-          </p>
-          <div className="faq-sign" aria-hidden="true">
-            ?
-          </div>
+        <div className="faq-intro">
+          <h2 id="faq-title">Buenas preguntas.</h2>
+          <p>La curiosidad es bienvenida.</p>
         </div>
+
         <div className="faq-list">
-          {faqs.map(([question, answer], i) => (
+          {faqs.map(([question, answer]) => (
             <details key={question}>
               <summary>
-                <span className="mono">0{i + 1}</span>
                 <h3>{question}</h3>
                 <span className="faq-plus" aria-hidden="true">
                   +
